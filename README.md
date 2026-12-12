@@ -12,7 +12,7 @@
   <a href="mailto:hasnaat.hussain.2@gmail.com"><img src="./assets/links/email.svg" height="38" alt="Email" /></a>
 </p>
 
-<img src="./assets/neofetch.svg" width="100%" alt="Terminal profile: Hasnaat Hussain, AI/ML engineer in Islamabad. 1,046 contributions this year, 21 merged upstream pull requests, 9 open, 52 public repositories. The stats animate beside a live ASCII portrait." />
+<img src="./assets/neofetch.svg" width="100%" alt="Terminal profile: Hasnaat Hussain, AI/ML engineer in Islamabad. 1,047 contributions this year, 21 merged upstream pull requests, 9 open, 52 public repositories. The stats animate beside a live ASCII portrait." />
 
 </div>
 
@@ -23,7 +23,7 @@ I build and debug the layer underneath AI products: agent tooling, model integra
 ## what i'm doing
 
 - **Agent infrastructure** — building [productionos](https://github.com/Hasnaathussain/productionos), evidence-driven guardrails for AI coding agents.
-- **Upstream fixes** — 21 merged pull requests across Pydantic AI, MLflow, DataFusion, Ultralytics, Plotly.js, SQLGlot, dprint, Foundry and 1MCP.
+- **Upstream fixes** — 21 merged pull requests across featrs, Pydantic AI, MLflow, DataFusion, Ultralytics, Plotly.js, SQLGlot, dprint, Foundry and 1MCP.
 - **Data correctness** — making [featrs](https://github.com/featrs/featrs) fail closed on the messy edges: preprocessing, imputers, time series, feature selection.
 
 ## merged upstream
@@ -71,7 +71,7 @@ I build and debug the layer underneath AI products: agent tooling, model integra
 
 <div align="center">
 
-<img src="./assets/snake.svg" width="100%" alt="An aurora-lit contribution grid for the last year, with a mint snake eating the cells. 1,046 contributions, longest streak 20 days." />
+<img src="./assets/snake.svg" width="100%" alt="An aurora-lit contribution grid for the last year, with a mint snake eating the cells. 1,047 contributions, longest streak 20 days." />
 
 <sub>
   reproduce the failure · understand the system · leave a regression test
@@ -79,7 +79,7 @@ I build and debug the layer underneath AI products: agent tooling, model integra
 
 <br /><br />
 
-<sub>aurora theme · 1,046 commit-shaped stars this year · built from live GitHub data · <a href="https://github.com/Hasnaathussain/Hasnaathussain">source</a></sub>
+<sub>aurora theme · 1,047 commit-shaped stars this year · built from live GitHub data · <a href="https://github.com/Hasnaathussain/Hasnaathussain">source</a></sub>
 
 </div>
 
