@@ -1,0 +1,7 @@
+# generated at build time
+.cache/
+raw/
+dist/
+
+# local previews
+preview.html
