@@ -71,7 +71,7 @@ I build and debug the layer underneath AI products: agent tooling, model integra
 
 <div align="center">
 
-<img src="./assets/snake.svg" width="100%" alt="An aurora-lit contribution grid for the last year, with a mint snake eating the cells. 1,045 contributions, longest streak 20 days." />
+<img src="./assets/snake.svg" width="100%" alt="An aurora-lit contribution grid for the last year, with a mint snake eating the cells. 1,045 contributions, longest streak 16 days." />
 
 <sub>
   reproduce the failure · understand the system · leave a regression test

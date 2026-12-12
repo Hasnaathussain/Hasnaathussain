@@ -701,7 +701,7 @@ ICONS = {
 
 
 def render_pill(label, icon, accent, out):
-    W, H = 172, 40
+    W, H = 152, 40
     s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" '
          f'viewBox="0 0 {W} {H}" role="img" aria-label="{esc(label)}">',
          "<defs>" + lg("pill", [(0, "#11152a"), (1, "#0b0f1e")])
@@ -716,7 +716,7 @@ def render_pill(label, icon, accent, out):
          f'stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" filter="url(#g)">',
          ICONS[icon], "</g>",
          txt(42, 24.5, label.upper(), fill="#d5d9ec", size=10.5, weight=600, ls="1.5"),
-         txt(154, 24.5, "↗", fill=accent, size=11, weight=500),
+         txt(134, 24.5, "↗", fill=accent, size=11, weight=500),
          "</svg>"]
     (ASSETS / "links").mkdir(parents=True, exist_ok=True)
     (ASSETS / "links" / out).write_text("".join(s))
@@ -802,7 +802,7 @@ def render_snake(raw: str, d):
 
     # legend
     ly = H - 34
-    s.append(txt(gx, ly, f'{weeks[0][0]}  →  {weeks[-1][0]}', fill=MUTED, size=10))
+    s.append(txt(gx, ly, f'{d["first_day"]}  →  {d["last_day"]}', fill=MUTED, size=10))
     more_w = 26
     x = gx + gw - more_w - 8 - len(SNAKE_STOPS) * 15
     for k, c in enumerate(SNAKE_STOPS):
