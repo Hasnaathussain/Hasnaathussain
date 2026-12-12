@@ -417,6 +417,106 @@ def render_hero(d):
     return "".join(s)
 
 
+# ── mobile hero ──────────────────────────────────────────────────────────────
+def render_hero_mobile(d):
+    W, H = 640, 740
+    s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" '
+         f'viewBox="0 0 {W} {H}" role="img" aria-labelledby="hmt hmd">',
+         '<title id="hmt">Hasnaat Hussain — AI/ML engineer</title>',
+         f'<desc id="hmd">A portrait-format aurora banner with a small agent '
+         f'constellation. {d["contribs"]:,} contributions in the last year, '
+         f'{d["merged"]} merged upstream pull requests, {d["repos"]} public repositories.</desc>',
+         "<style>",
+         "@keyframes twinkle{0%,100%{opacity:.15}50%{opacity:.65}}",
+         "@keyframes dash{to{stroke-dashoffset:-160}}",
+         "@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}",
+         "@keyframes blink{0%,48%{opacity:1}49%,100%{opacity:0}}",
+         ".twinkle{animation:twinkle 4.8s ease-in-out infinite}",
+         ".rise{animation:fade .9s cubic-bezier(.22,.7,.2,1) both}",
+         ".link{animation:dash 7s linear infinite}",
+         ".caret{animation:blink 1.15s steps(1) infinite}",
+         "@media (prefers-reduced-motion: reduce){*{animation:none!important}}",
+         "</style>",
+         defs_common(W, H)]
+    s.append(frame(W, H, rx=18))
+    s.append('<ellipse cx="90" cy="0" rx="300" ry="190" fill="url(#violetBlob)" filter="url(#blur60)"/>')
+    s.append('<ellipse cx="600" cy="700" rx="300" ry="190" fill="url(#cyanBlob)" filter="url(#blur60)"/>')
+    s.append('<ellipse cx="480" cy="20" rx="190" ry="120" fill="url(#roseBlob)" filter="url(#blur60)"/>')
+    s.append(stars(23, 40, 16, 18, 624, 684))
+
+    s.append(f'<g class="rise">')
+    s.append(f'<circle cx="40" cy="59" r="3" fill="{MINT}"/>')
+    s.append(txt(52, 63, "OPEN SOURCE · AI INFRASTRUCTURE", fill=MUTED, size=10, ls="2.1", weight=500))
+    s.append('</g>')
+    s.append(f'<g class="rise" style="animation-delay:.08s">')
+    s.append(txt(36, 136, "Hasnaat", fill="url(#nameFill)", size=52, weight=300, font=SANS, ls="-1.2"))
+    s.append(txt(36, 188, "Hussain", fill="url(#nameFill)", size=52, weight=300, font=SANS, ls="-1.2"))
+    s.append('</g>')
+    s.append(f'<g class="rise" style="animation-delay:.16s">')
+    s.append(txt(38, 225, "Building the quiet layer", fill="#d3d7f2", size=23, font=SERIF,
+                 extra='font-style="italic"'))
+    s.append(txt(38, 253, "beneath intelligent software.", fill="#d3d7f2", size=23, font=SERIF,
+                 extra='font-style="italic"'))
+    s.append(txt(38, 285, "AI/ML engineer — agent infrastructure", fill=INK2, size=13))
+    s.append(txt(38, 305, "and reliable LLM integrations.", fill=INK2, size=13))
+    s.append('</g>')
+
+    # stat strip
+    s.append(f'<g class="rise" style="animation-delay:.24s">')
+    vals = [(f'{d["contribs"]:,}', "CONTRIBUTIONS", INK),
+            (str(d["merged"]), "MERGED UPSTREAM", MINT),
+            (str(d["repos"]), "PUBLIC REPOS", CYAN)]
+    for i, (num, label, col) in enumerate(vals):
+        x = 38 + i * 196
+        s.append(txt(x, 356, num, fill=col, size=27, weight=600, font=SANS, ls="-.6"))
+        s.append(txt(x, 374, label, fill=MUTED, size=9, ls="1.1"))
+        if i:
+            s.append(f'<line x1="{x-24}" y1="332" x2="{x-24}" y2="368" stroke="{LINE}"/>')
+    s.append('</g>')
+
+    # constellation
+    hx, hy = 320, 550
+    sats = [(176, 474, "tools", VIOLET, "end"), (470, 474, "traces", CYAN, "start"),
+            (188, 658, "evals", ROSE, "end"), (456, 658, "data", GOLD, "start")]
+    s.append('<g opacity=".9">')
+    s.append(f'<circle cx="{hx}" cy="{hy}" r="152" fill="none" stroke="{INK}" stroke-opacity=".07" stroke-dasharray="1 7"/>')
+    s.append(f'<circle cx="{hx}" cy="{hy}" r="96" fill="none" stroke="{INK}" stroke-opacity=".08" stroke-dasharray="2 5">'
+             f'<animateTransform attributeName="transform" type="rotate" from="0 {hx} {hy}" '
+             f'to="360 {hx} {hy}" dur="60s" repeatCount="indefinite"/></circle>')
+    s.append('</g>')
+    for i, (x2, y2, label, accent, anchor) in enumerate(sats):
+        mx, my = (hx + x2) / 2 + (y2 - hy) * .22, (hy + y2) / 2 - (x2 - hx) * .22
+        path = f"M{hx} {hy} Q{mx:.0f} {my:.0f} {x2} {y2}"
+        s.append(f'<path d="{path}" fill="none" stroke="url(#violetCyan)" stroke-opacity=".24"/>')
+        s.append(f'<path d="{path}" fill="none" stroke="{accent}" stroke-opacity=".55" '
+                 f'stroke-width="1.1" stroke-dasharray="3 9" class="link" style="animation-delay:-{i*1.3:.1f}s"/>')
+        s.append(f'<circle r="2.2" fill="{accent}" filter="url(#glow)">'
+                 f'<animateMotion dur="{6+i*0.8:.1f}s" repeatCount="indefinite" path="{path}" begin="-{i*1.5:.1f}s"/></circle>')
+        s.append(f'<circle cx="{x2}" cy="{y2}" r="8" fill="{accent}" opacity=".10"/>')
+        s.append(f'<circle cx="{x2}" cy="{y2}" r="3" fill="{accent}"/>')
+        if anchor == "end":
+            s.append(txt(x2 - 13, y2 + 4, label, fill=MUTED, size=10, anchor="end", ls="1.4"))
+        elif anchor == "middle":
+            s.append(txt(x2, y2 - 14, label, fill=MUTED, size=10, anchor="middle", ls="1.4"))
+        else:
+            s.append(txt(x2 + 13, y2 + 4, label, fill=MUTED, size=10, anchor="start", ls="1.4"))
+    s.append(f'<circle cx="{hx}" cy="{hy}" r="25" fill="#0d1121" stroke="url(#violetCyan)" stroke-width="1.2"/>')
+    star = (f'{hx},{hy-11} {hx+2.6},{hy-2.6} {hx+11},{hy} {hx+2.6},{hy+2.6} '
+            f'{hx},{hy+11} {hx-2.6},{hy+2.6} {hx-11},{hy} {hx-2.6},{hy-2.6}')
+    s.append(f'<polygon points="{star}" fill="{MINT}" filter="url(#glow)"/>')
+    s.append(txt(hx, hy + 42, "AGENT CORE", fill=DIM, size=8.5, anchor="middle", ls="2.2"))
+
+    s.append(f'<g class="rise" style="animation-delay:.32s">')
+    s.append(txt(38, 716, "$", fill=MINT, size=11, weight=500))
+    s.append(txt(52, 716, "currently → agent tooling, tracing, data paths", fill=MUTED, size=11))
+    s.append(f'<rect x="{52 + len("currently → agent tooling, tracing, data paths") * 6.6 + 2:.1f}" '
+             f'y="705" width="6" height="12" fill="{MINT}" class="caret" opacity=".9"/>')
+    s.append('</g>')
+    s.append('</svg>')
+    return "".join(s)
+
+
+
 # ── neofetch card ────────────────────────────────────────────────────────────
 def spark_data(d):
     weeks = d["weeks"][-53:]
@@ -730,7 +830,10 @@ def render_readme(d):
 
     return f"""<div align="center">
 
-<img src="./assets/hero.svg" width="100%" alt="Hasnaat Hussain — AI/ML engineer building agent infrastructure, drawn as an aurora-night constellation" />
+<picture>
+  <source media="(max-width: 700px)" srcset="./assets/hero-mobile.svg" />
+  <img src="./assets/hero.svg" width="100%" alt="Hasnaat Hussain — AI/ML engineer building agent infrastructure, drawn as an aurora-night constellation" />
+</picture>
 
 <p>
   <a href="https://hasnaat.vercel.app"><img src="./assets/links/portfolio.svg" height="38" alt="Portfolio" /></a>
@@ -806,6 +909,7 @@ def main():
     ASSETS.mkdir(exist_ok=True)
     d = load(args.offline)
     (ASSETS / "hero.svg").write_text(render_hero(d))
+    (ASSETS / "hero-mobile.svg").write_text(render_hero_mobile(d))
     (ASSETS / "neofetch.svg").write_text(render_neofetch(d))
     render_pill("portfolio", "globe", VIOLET, "portfolio.svg")
     render_pill("linkedin", "linkedin", CYAN, "linkedin.svg")

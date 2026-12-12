@@ -1,6 +1,9 @@
 <div align="center">
 
-<img src="./assets/hero.svg" width="100%" alt="Hasnaat Hussain — AI/ML engineer building agent infrastructure, drawn as an aurora-night constellation" />
+<picture>
+  <source media="(max-width: 700px)" srcset="./assets/hero-mobile.svg" />
+  <img src="./assets/hero.svg" width="100%" alt="Hasnaat Hussain — AI/ML engineer building agent infrastructure, drawn as an aurora-night constellation" />
+</picture>
 
 <p>
   <a href="https://hasnaat.vercel.app"><img src="./assets/links/portfolio.svg" height="38" alt="Portfolio" /></a>
@@ -68,7 +71,7 @@ I build and debug the layer underneath AI products: agent tooling, model integra
 
 <div align="center">
 
-<img src="./assets/snake.svg" width="100%" alt="An aurora-lit contribution grid for the last year, with a mint snake eating the cells. 1,044 contributions, longest streak 20 days." />
+<img src="./assets/snake.svg" width="100%" alt="An aurora-lit contribution grid for the last year, with a mint snake eating the cells. 1,044 contributions, longest streak 16 days." />
 
 <sub>
   reproduce the failure · understand the system · leave a regression test
