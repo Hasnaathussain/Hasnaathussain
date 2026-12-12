@@ -853,7 +853,7 @@ I build and debug the layer underneath AI products: agent tooling, model integra
 ## what i'm doing
 
 - **Agent infrastructure** — building [productionos](https://github.com/{USER}/productionos), evidence-driven guardrails for AI coding agents.
-- **Upstream fixes** — {d['merged']} merged pull requests across Pydantic AI, MLflow, DataFusion, Ultralytics, Plotly.js, SQLGlot, dprint, Foundry and 1MCP.
+- **Upstream fixes** — {d['merged']} merged pull requests across featrs, Pydantic AI, MLflow, DataFusion, Ultralytics, Plotly.js, SQLGlot, dprint, Foundry and 1MCP.
 - **Data correctness** — making [featrs](https://github.com/featrs/featrs) fail closed on the messy edges: preprocessing, imputers, time series, feature selection.
 
 ## merged upstream
