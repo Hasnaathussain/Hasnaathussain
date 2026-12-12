@@ -9,7 +9,7 @@
   <a href="mailto:hasnaat.hussain.2@gmail.com"><img src="./assets/links/email.svg" height="38" alt="Email" /></a>
 </p>
 
-<img src="./assets/neofetch.svg" width="100%" alt="Terminal profile: Hasnaat Hussain, AI/ML engineer in Islamabad. 1,043 contributions this year, 21 merged upstream pull requests, 9 open, 52 public repositories. The stats animate beside a live ASCII portrait." />
+<img src="./assets/neofetch.svg" width="100%" alt="Terminal profile: Hasnaat Hussain, AI/ML engineer in Islamabad. 1,044 contributions this year, 21 merged upstream pull requests, 9 open, 52 public repositories. The stats animate beside a live ASCII portrait." />
 
 </div>
 
@@ -68,7 +68,7 @@ I build and debug the layer underneath AI products: agent tooling, model integra
 
 <div align="center">
 
-<img src="./assets/snake.svg" width="100%" alt="An aurora-lit contribution grid for the last year, with a mint snake eating the cells. 1,043 contributions, longest streak 16 days." />
+<img src="./assets/snake.svg" width="100%" alt="An aurora-lit contribution grid for the last year, with a mint snake eating the cells. 1,044 contributions, longest streak 20 days." />
 
 <sub>
   reproduce the failure · understand the system · leave a regression test
@@ -76,7 +76,7 @@ I build and debug the layer underneath AI products: agent tooling, model integra
 
 <br /><br />
 
-<sub>aurora theme · 1,043 commit-shaped stars this year · built from live GitHub data · <a href="https://github.com/Hasnaathussain/Hasnaathussain">source</a></sub>
+<sub>aurora theme · 1,044 commit-shaped stars this year · built from live GitHub data · <a href="https://github.com/Hasnaathussain/Hasnaathussain">source</a></sub>
 
 </div>
 
