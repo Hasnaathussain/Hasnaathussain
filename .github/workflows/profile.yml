@@ -1,4 +1,4 @@
-name: aurora profile
+name: field notes
 
 # Refresh the profile art once a day: contribution snake, stats, streaks and
 # the ASCII card all come from live GitHub data. Manual runs are useful after
@@ -12,7 +12,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: aurora-profile
+  group: field-notes
   cancel-in-progress: true
 
 jobs:
@@ -27,9 +27,9 @@ jobs:
         with:
           github_user_name: ${{ github.repository_owner }}
           outputs: |
-            raw/snake.svg?palette=github-dark&color_snake=#8ef0c8&color_dots=#101527,#282454,#463184,#6d4dba,#a07ff0
+            raw/snake.svg?palette=github-dark&color_snake=#c4401f&color_dots=#e3d8bf,#e6bba6,#d18f6f,#b45a38,#7e2a10
 
-      - name: Draw the aurora profile
+      - name: Draw the field notes
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 scripts/build_profile.py --snake raw/snake.svg
@@ -43,5 +43,5 @@ jobs:
             echo "Profile art is already current."
             exit 0
           fi
-          git commit -m "chore: refresh aurora profile [skip ci]"
+          git commit -m "chore: refresh field notes [skip ci]"
           git push

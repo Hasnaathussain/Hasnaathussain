@@ -4,7 +4,7 @@ raw/
 dist/
 
 # local previews
-preview.html
+preview*.html
 
 # python bytecode
 __pycache__/

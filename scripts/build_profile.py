@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Build Hasnaat's profile art from live GitHub data.
 
-Everything here is hand-drawn SVG: the aurora hero, the terminal "neofetch"
-card, the link pills, and the frame around Platane/snk's contribution snake.
-Run with a token in GITHUB_TOKEN (or the gh CLI logged in):
+The visual language is a technical field-notes plate: warm paper, ink, a single
+vermilion accent, old-style serif display type and monospaced specifications.
+Everything is hand-drawn SVG — the masthead, the contribution plot, the operator
+specimen, the register around Platane/snk's snake, and the printed link tags.
 
     python3 scripts/build_profile.py
     python3 scripts/build_profile.py --offline          # reuse .cache/profile.json
@@ -29,28 +30,23 @@ ASSETS = ROOT / "assets"
 CACHE = ROOT / ".cache" / "profile.json"
 USER = "Hasnaathussain"
 
-# ── the aurora palette ────────────────────────────────────────────────────────
-BG = "#070811"
-BG2 = "#0a0c18"
-PANEL = "#0b0e1b"
-LINE = "#1c2239"
-LINE2 = "#2a3350"
-INK = "#f2efff"
-INK2 = "#b9bed4"
-MUTED = "#6d7694"
-DIM = "#48516c"
-VIOLET = "#b79cff"
-CYAN = "#7fe3ff"
-ROSE = "#ff9ec9"
-MINT = "#8ef0c8"
-GOLD = "#ffd18a"
+# ── the field-notes palette ──────────────────────────────────────────────────
+PAPER = "#f0e9d8"
+PAPER2 = "#e6ddc7"
+INK = "#17160f"
+INK2 = "#3a372b"
+MUTED = "#6b6451"
+DIM = "#8f876f"
+RULE = "#c8bda3"
+RULE2 = "#b2a78c"
+RED = "#c4401f"
+RED_DEEP = "#8a2c12"
 
-SANS = ("'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,"
-        "sans-serif")
-MONO = ("ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,"
+SERIF = ("'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',"
+         "Georgia,'Times New Roman',serif")
+MONO = ("ui-monospace,SFMono-Regular,'SF Mono','Cascadia Mono',Menlo,Consolas,"
         "'Liberation Mono',monospace")
-SERIF = ("'Iowan Old Style','Palatino Linotype',Palatino,Georgia,"
-         "'Times New Roman',serif")
+SANS = "'Helvetica Neue',Helvetica,Arial,sans-serif"
 
 ASCII_ROWS = [
     '.-::=+:*+++==-=------===++*+**##%%%%*#%###*+',
@@ -95,11 +91,9 @@ OPEN = [
     ("apache/datafusion", "#27675", "test: cover the filter pushdown join guard"),
     ("paradigmxyz/reth", "#28655", "fix(rpc): reject conflicting simulation lists"),
     ("dprint/dprint-plugin-markdown", "#364", "fix: preserve YAML whitespace in front matter"),
+    ("featrs/featrs", "#532", "fix(scalers): keep AutoScaler strategy stable at large magnitudes"),
     ("featrs/featrs", "#490", "fix(imputer): validate AutoImputer thresholds at fit"),
-    ("bentoml/BentoML", "#5671", "fix(server): retain CapacityLimiter slot"),
-    ("BerriAI/litellm", "#32452", "fix(utils): drop_params for embedding dimensions"),
-    ("pandas-dev/pandas", "#66209", "BUG: resample with CustomBusinessDay and closed='right'"),
-    ("getzep/graphiti", "#1604", "fix: respect LLMConfig.max_tokens"),
+    ("pandas-dev/pandas", "#66209", "BUG: resampling with CustomBusinessDay and closed='right'"),
 ]
 
 
@@ -123,74 +117,113 @@ def txt(x, y, s, *, fill=INK2, size=13, weight=400, font=MONO, anchor="start",
     return a + f' xml:space="preserve">{esc(s)}</text>'
 
 
-def _stop(o, c, a=None):
-    return (f'<stop offset="{o}" stop-color="{c}"'
-            + (f' stop-opacity="{a}"' if a is not None else "") + "/>")
+def rule(x1, y, x2, color=RULE, width=1, opacity=None):
+    o = f' opacity="{opacity}"' if opacity is not None else ""
+    return (f'<line x1="{x1}" y1="{y}" x2="{x2}" y2="{y}" stroke="{color}" '
+            f'stroke-width="{width}"{o}/>')
 
 
-def lg(id_, stops, x1=0, y1=0, x2=0, y2=1):
-    body = "".join(_stop(*st) for st in stops)
-    return (f'<linearGradient id="{id_}" x1="{x1}" y1="{y1}" x2="{x2}" '
-            f'y2="{y2}">{body}</linearGradient>')
+def vrule(x, y1, y2, color=RULE, width=1):
+    return (f'<line x1="{x}" y1="{y1}" x2="{x}" y2="{y2}" stroke="{color}" '
+            f'stroke-width="{width}"/>')
 
 
-def rg(id_, stops, cx="50%", cy="50%", r="50%"):
-    body = "".join(_stop(*st) for st in stops)
-    return f'<radialGradient id="{id_}" cx="{cx}" cy="{cy}" r="{r}">{body}</radialGradient>'
+def leader(x1, x2, y, color=DIM):
+    """A dotted specification leader."""
+    return (f'<line x1="{x1:.1f}" y1="{y}" x2="{x2:.1f}" y2="{y}" stroke="{color}" '
+            f'stroke-width="1.2" stroke-dasharray="1 3.4" stroke-linecap="round" opacity=".8"/>')
 
 
-def frame(w, h, *, rx=20, edge=True):
-    """The shared card shell: deep space, faint grain, aurora edge."""
-    out = [f'<rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" rx="{rx}" fill="url(#card)"/>']
-    out.append(f'<rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" rx="{rx}" '
-               f'fill="none" stroke="url(#edge)" stroke-width="1"/>')
-    out.append(f'<path d="M{rx} 0.5h{w-2*rx}" stroke="{INK}" stroke-opacity=".10" '
-               f'stroke-width="1" fill="none"/>')
+def plate(w, h):
+    """A printed page: paper ground, faint dot grain, frame, registration ticks."""
+    out = [f'<rect width="{w}" height="{h}" fill="{PAPER}"/>',
+           f'<defs><pattern id="grain" width="22" height="22" patternUnits="userSpaceOnUse">'
+           f'<circle cx="1" cy="1" r=".55" fill="{INK}" opacity=".055"/></pattern></defs>',
+           f'<rect width="{w}" height="{h}" fill="url(#grain)"/>',
+           f'<rect x="10.5" y="10.5" width="{w-21}" height="{h-21}" fill="none" '
+           f'stroke="{INK}" stroke-width="1"/>']
+    ticks = [(2, 8, 2, 2, 8, 2), (w - 8, 2, w - 2, 2, w - 2, 8),
+             (2, h - 8, 2, h - 2, 8, h - 2), (w - 8, h - 2, w - 2, h - 2, w - 2, h - 8)]
+    for x1, y1, x2, y2, x3, y3 in ticks:
+        out.append(f'<path d="M{x1} {y1}L{x2} {y2}L{x3} {y3}" fill="none" '
+                   f'stroke="{RULE2}" stroke-width="1"/>')
     return "".join(out)
 
 
-def defs_common(w, h):
-    return (
-        "<defs>"
-        + lg("card", [(0, BG), (1, BG2)])
-        + lg("edge", [(0, VIOLET, ".42"), (.45, "#39456b", ".55"), (1, CYAN, ".30")], 0, 0, 1, 1)
-        + rg("violetBlob", [(0, "#7b5cff", ".55"), (1, "#7b5cff", "0")])
-        + rg("cyanBlob", [(0, "#3fd9ff", ".42"), (1, "#3fd9ff", "0")])
-        + rg("roseBlob", [(0, "#ff8fc0", ".34"), (1, "#ff8fc0", "0")])
-        + rg("mintBlob", [(0, "#8ef0c8", ".40"), (1, "#8ef0c8", "0")])
-        + lg("nameFill", [(0, INK), (.55, "#d8d2ff"), (1, "#9fdcff")], 0, 0, 1, 0)
-        + lg("violetCyan", [(0, VIOLET), (1, CYAN)], 0, 0, 1, 0)
-        + lg("mintCyan", [(0, MINT), (1, CYAN)], 0, 0, 1, 0)
-        + lg("roseGold", [(0, ROSE), (1, GOLD)], 0, 0, 1, 0)
-        + '<filter id="blur60" x="-60%" y="-60%" width="220%" height="220%">'
-          '<feGaussianBlur stdDeviation="55"/></filter>'
-        + '<filter id="blur18" x="-80%" y="-80%" width="260%" height="260%">'
-          '<feGaussianBlur stdDeviation="14"/></filter>'
-        + '<filter id="glow" x="-120%" y="-120%" width="340%" height="340%">'
-          '<feGaussianBlur stdDeviation="3.4" result="b"/>'
-          '<feMerge><feMergeNode in="b"/><feMergeNode in="b"/>'
-          '<feMergeNode in="SourceGraphic"/></feMerge></filter>'
-        + "</defs>"
-    )
+def masthead(w, d, plate_no, *, right_extra=""):
+    """The shared top rule of every plate."""
+    right = f"PLATE {plate_no} / 03"
+    if right_extra:
+        right += "  ·  " + right_extra
+    return (txt(32, 42, "HASNAAT HUSSAIN — FIELD NOTES", fill=INK, size=8.6,
+                weight=600, ls=2.2)
+            + txt(w - 32, 42, right, fill=MUTED, size=8.6, ls=1.8, anchor="end")
+            + rule(32, 53, w - 32, INK, 1))
 
 
-def stars(seed, n, x0, y0, x1, y1, rmax=1.5):
+def smooth_path(pts):
+    """Catmull-Rom through points, emitted as cubic beziers."""
+    if len(pts) < 2:
+        return ""
+    d = f"M{pts[0][0]:.1f} {pts[0][1]:.1f}"
+    for i in range(len(pts) - 1):
+        p0 = pts[i - 1] if i else pts[i]
+        p1, p2 = pts[i], pts[i + 1]
+        p3 = pts[i + 2] if i + 2 < len(pts) else p2
+        c1x, c1y = p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6
+        c2x, c2y = p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6
+        d += (f" C{c1x:.1f} {c1y:.1f} {c2x:.1f} {c2y:.1f} "
+              f"{p2[0]:.1f} {p2[1]:.1f}")
+    return d
+
+
+def series(vals, x0, y0, w, h):
+    """Weekly values to plot coordinates, square-root ordinate."""
+    n = len(vals)
+    peak = max(vals) if vals else 1
+    base = y0 + h
+    xs = [x0 + 4 + i * (w - 8) / max(n - 1, 1) for i in range(n)]
+    ys = [base - 2 - (math.sqrt(v / peak) if peak else 0) * (h - 10) for v in vals]
+    return xs, ys, peak, base
+
+
+def barcode(x, y, w, h, seed=11):
+    """A small printed barcode; pure decoration, like a form number."""
     rnd = random.Random(seed)
     out = []
-    for i in range(n):
-        x = rnd.uniform(x0, x1)
-        y = rnd.uniform(y0, y1)
-        r = rnd.uniform(.45, rmax)
-        o = rnd.uniform(.10, .50)
-        d = rnd.uniform(0, 7)
-        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.2f}" fill="{INK}" '
-                   f'opacity="{o:.2f}" class="twinkle" style="animation-delay:-{d:.2f}s"/>')
+    cursor = 0
+    while cursor < w - 2:
+        bw = rnd.choice((1, 1, 1, 2, 2, 3))
+        gap = rnd.choice((1, 2, 2, 3))
+        out.append(f'<rect x="{x + cursor}" y="{y}" width="{bw}" height="{h}" fill="{INK}"/>')
+        cursor += bw + gap
     return "".join(out)
 
 
 def local_time(now=None):
     now = now or dt.datetime.now(dt.timezone.utc)
     return now.astimezone(dt.timezone(dt.timedelta(hours=5)))
+
+
+def month_ticks(weeks, xs, y, *, top=0, xmax=None, size=8.5, min_gap=26):
+    """Print month rules and labels beneath a plot, clamped to the frame."""
+    out = []
+    last_x = -999
+    prev = None
+    for i, (first, _) in enumerate(weeks):
+        day = dt.date.fromisoformat(first)
+        if prev is None or day.month != prev:
+            if xs[i] - last_x >= min_gap:
+                out.append(f'<line x1="{xs[i]:.1f}" y1="{top}" x2="{xs[i]:.1f}" '
+                           f'y2="{y}" stroke="{RULE}" stroke-width=".8" opacity=".55"/>')
+                lx, anchor = xs[i] + 3, "start"
+                if xmax and xs[i] > xmax - 28:
+                    lx, anchor = xs[i] - 2, "end"
+                out.append(txt(lx, y + 12, day.strftime("%b").upper(),
+                               fill=MUTED, size=size, ls="1.1", anchor=anchor))
+                last_x = xs[i]
+        prev = day.month
+    return "".join(out)
 
 
 # ── live data ────────────────────────────────────────────────────────────────
@@ -265,7 +298,6 @@ def fetch(tok):
     cal = u["contributionsCollection"]["contributionCalendar"]
     days = [d for w in cal["weeks"] for d in w["contributionDays"]]
     weeks = cal["weeks"]
-    weekly = [sum(d["contributionCount"] for d in w["contributionDays"]) for w in weeks]
     longest, current = streaks(days)
     own = [r for r in repos if not r["fork"]]
     return {
@@ -301,380 +333,338 @@ def load(offline=False):
     return data
 
 
+def spark_data(d):
+    weeks = d["weeks"][-53:]
+    vals = [v for _, v in weeks]
+    return weeks, vals, max(vals) if vals else 1
+
+
 # ── hero ─────────────────────────────────────────────────────────────────────
 def render_hero(d):
-    W, H = 1200, 360
+    W, H = 1200, 456
+    weeks, vals, _ = spark_data(d)
     s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" '
          f'viewBox="0 0 {W} {H}" role="img" aria-labelledby="ht hd">',
-         f'<title id="ht">Hasnaat Hussain — AI/ML engineer</title>',
-         f'<desc id="hd">An aurora-night banner. Hasnaat Hussain, AI/ML engineer in '
-         f'Islamabad, building agent infrastructure and reliable LLM integrations. '
-         f'{d["contribs"]:,} contributions in the last year and {d["merged"]} merged '
-         f'upstream pull requests.</desc>',
+         '<title id="ht">Hasnaat Hussain — field notes</title>',
+         f'<desc id="hd">A printed field-notes masthead for Hasnaat Hussain, AI/ML '
+         f'engineer in Islamabad. {d["contribs"]:,} contributions in the last year, '
+         f'{d["merged"]} merged upstream pull requests. The year is drawn as a '
+         f'square-root contribution plot.</desc>',
          "<style>",
-         "@keyframes drift1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(30px,-18px) scale(1.08)}}",
-         "@keyframes drift2{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-26px,14px) scale(1.05)}}",
-         "@keyframes twinkle{0%,100%{opacity:.15}50%{opacity:.65}}",
-         "@keyframes dash{to{stroke-dashoffset:-160}}",
-         "@keyframes fade{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}",
-         "@keyframes blink{0%,48%{opacity:1}49%,100%{opacity:0}}",
-         ".twinkle{animation:twinkle 4.8s ease-in-out infinite}",
-         ".drift1{transform-box:fill-box;transform-origin:center;animation:drift1 16s ease-in-out infinite}",
-         ".drift2{transform-box:fill-box;transform-origin:center;animation:drift2 19s ease-in-out infinite}",
-         ".rise{animation:fade .9s cubic-bezier(.22,.7,.2,1) both}",
-         ".link{animation:dash 7s linear infinite}",
-         ".caret{animation:blink 1.15s steps(1) infinite}",
+         "@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}",
+         "@keyframes fade{from{opacity:0}to{opacity:1}}",
+         ".live{animation:pulse 3.4s ease-in-out infinite}",
+         ".rise{animation:fade 1.1s ease-out both}",
          "@media (prefers-reduced-motion: reduce){*{animation:none!important}}",
          "</style>",
-         defs_common(W, H)]
-    s.append(frame(W, H))
-    # aurora
-    s.append('<g class="drift1"><ellipse cx="190" cy="-10" rx="440" ry="250" fill="url(#violetBlob)" filter="url(#blur60)"/></g>')
-    s.append('<g class="drift2"><ellipse cx="1080" cy="380" rx="420" ry="250" fill="url(#cyanBlob)" filter="url(#blur60)"/></g>')
-    s.append('<g class="drift2" style="animation-delay:-8s"><ellipse cx="720" cy="10" rx="300" ry="160" fill="url(#roseBlob)" filter="url(#blur60)"/></g>')
-    s.append(stars(11, 46, 30, 24, 1170, 336))
-    # faint vertical grid
-    s.append('<g opacity=".30">')
-    for x in range(60, 1200, 60):
-        s.append(f'<line x1="{x}" y1="22" x2="{x}" y2="338" stroke="{INK}" stroke-opacity=".028"/>')
-    s.append('</g>')
-
-    # left: identity
+         plate(W, H),
+         masthead(W, d, "01")]
     s.append(f'<g class="rise">')
-    s.append(f'<circle cx="66" cy="67" r="3.2" fill="{MINT}"/>')
-    s.append(f'<circle cx="66" cy="67" r="7" fill="none" stroke="{MINT}" stroke-opacity=".35"/>')
-    s.append(txt(80, 72, "OPEN SOURCE  ·  AI INFRASTRUCTURE", fill=MUTED, size=10.5, ls=2.6, weight=500))
-    s.append(f'</g>')
-    s.append(f'<g class="rise" style="animation-delay:.08s">')
-    s.append(txt(60, 157, d["name"], fill="url(#nameFill)", size=62, weight=300, font=SANS, ls="-1.6"))
-    s.append('</g>')
-    s.append(f'<g class="rise" style="animation-delay:.16s">')
-    s.append(txt(62, 199, "Building the quiet layer beneath intelligent software.",
-                 fill="#d3d7f2", size=21, weight=400, font=SERIF, ls=".1",
-                 extra='font-style="italic"'))
-    s.append(txt(62, 231, "AI/ML engineer — agent infrastructure, reliable LLM integrations.",
-                 fill=INK2, size=13, weight=400, ls=".15"))
-    s.append('</g>')
-
-    # pills
-    pills = [("ISLAMABAD · UTC+5", CYAN),
-             (f'{d["contribs"]:,} CONTRIBUTIONS / YR', VIOLET),
-             (f'{d["merged"]} UPSTREAM MERGES', MINT)]
-    x = 62
-    s.append(f'<g class="rise" style="animation-delay:.24s">')
-    for label, accent in pills:
-        w = 30 + len(label) * 7.45
-        s.append(f'<rect x="{x:.1f}" y="252" width="{w:.1f}" height="30" rx="15" '
-                 f'fill="#111527" fill-opacity=".72" stroke="{LINE2}"/>')
-        s.append(f'<circle cx="{x+15:.1f}" cy="267" r="2.6" fill="{accent}"/>')
-        s.append(txt(x + 25, 271.5, label, fill="#c3c9e2", size=10.5, weight=500, ls="1.1"))
-        x += w + 10
+    s.append(txt(32, 88, "01 — OPERATOR", fill=RED, size=8.6, weight=600, ls=2.2))
+    s.append(txt(29, 178, "Hasnaat", fill=INK, size=85, weight=400, font=SERIF, ls="-2.6"))
+    s.append(txt(29, 258, "Hussain", fill=INK, size=85, weight=400, font=SERIF, ls="-2.6"))
+    s.append(rule(32, 280, 470, INK))
+    s.append(txt(32, 312, "Agent infrastructure, reliable LLM", fill=INK2, size=20,
+                 font=SERIF, extra='font-style="italic"'))
+    s.append(txt(32, 336, "integrations, and the data paths", fill=INK2, size=20,
+                 font=SERIF, extra='font-style="italic"'))
+    s.append(txt(32, 360, "underneath them.", fill=INK2, size=20,
+                 font=SERIF, extra='font-style="italic"'))
+    s.append(txt(32, 396, "01  PRACTICE     02  UPSTREAM     03  SELECTED WORK",
+                 fill=DIM, size=8.2, ls=1.4))
     s.append('</g>')
 
-    s.append(f'<g class="rise" style="animation-delay:.32s">')
-    cmd = "agent tooling, tracing, and the data paths underneath"
-    s.append(txt(62, 322, "$", fill=MINT, size=11.5, weight=500))
-    s.append(txt(78, 322, "currently  →  " + cmd, fill=MUTED, size=11.5))
-    s.append(f'<rect x="{78 + len("currently  →  " + cmd) * 7.15 + 2:.1f}" y="310" width="6.4" '
-             f'height="13" fill="{MINT}" class="caret" opacity=".9"/>')
-    s.append('</g>')
+    # ── the year as a plot ──────────────────────────────────────────────────
+    px, py, pw, ph = 536, 98, 632, 176
+    xs, ys, peak, base = series(vals, px, py, pw, ph)
+    pts = list(zip(xs, ys))
+    line = smooth_path(pts)
+    area = line + f" L{xs[-1]:.1f} {base:.1f} L{xs[0]:.1f} {base:.1f} Z"
+    s.append(txt(536, 88, "FIG. 01 — CONTRIBUTIONS / 53 WEEKS", fill=INK,
+                 size=8.6, weight=600, ls=1.7))
+    s.append(txt(1168, 88, "ORDINATE √", fill=MUTED, size=8, ls=1.2, anchor="end"))
+    s.append(f'<rect x="{px}" y="{py}" width="{pw}" height="{ph}" fill="none" '
+             f'stroke="{RULE2}" stroke-width="1"/>')
+    for frac in (.25, .5, .75):
+        gy = py + ph * frac
+        s.append(f'<line x1="{px}" y1="{gy:.1f}" x2="{px+pw}" y2="{gy:.1f}" '
+                 f'stroke="{RULE}" stroke-width=".8" opacity=".7"/>')
+    for i in range(1, len(weeks)):
+        cur = dt.date.fromisoformat(weeks[i][0])
+        prev = dt.date.fromisoformat(weeks[i - 1][0])
+        if cur.month != prev.month:
+            s.append(f'<line x1="{xs[i]:.1f}" y1="{py}" x2="{xs[i]:.1f}" y2="{py+ph}" '
+                     f'stroke="{RULE}" stroke-width=".8" opacity=".55"/>')
+    s.append(f'<path d="{area}" fill="{RED}" opacity=".08"/>')
+    s.append(f'<path d="{line}" fill="none" stroke="{RED}" stroke-width="2.1" '
+             f'stroke-linejoin="round" stroke-linecap="round"/>')
+    for i, (x, y) in enumerate(zip(xs, ys)):
+        if i % 2 == 0:
+            s.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="1.5" fill="{RED}" opacity=".55"/>')
+    s.append(f'<line x1="{px}" y1="{base:.1f}" x2="{px+pw}" y2="{base:.1f}" '
+             f'stroke="{INK}" stroke-width="1"/>')
+    s.append(month_ticks(weeks, xs, int(base), top=py, xmax=px+pw, size=8.2, min_gap=30))
 
-    # right: constellation / agent trace
-    hx, hy = 982, 186
-    sats = [(858, 98, "tools", VIOLET), (838, 268, "evals", ROSE),
-            (1112, 104, "traces", CYAN), (1096, 276, "data", GOLD),
-            (996, 62, "models", MINT)]
-    s.append('<g opacity=".9">')
-    s.append(f'<circle cx="{hx}" cy="{hy}" r="156" fill="none" stroke="{INK}" stroke-opacity=".07" stroke-dasharray="1 7"/>')
-    s.append(f'<circle cx="{hx}" cy="{hy}" r="112" fill="none" stroke="{INK}" stroke-opacity=".06"/>')
-    s.append(f'<circle cx="{hx}" cy="{hy}" r="68" fill="none" stroke="{INK}" stroke-opacity=".09" stroke-dasharray="2 5">'
-             f'<animateTransform attributeName="transform" type="rotate" from="0 {hx} {hy}" '
-             f'to="360 {hx} {hy}" dur="60s" repeatCount="indefinite"/></circle>')
-    s.append('</g>')
-    for i, (x2, y2, label, accent) in enumerate(sats):
-        mx, my = (hx + x2) / 2 + (y2 - hy) * .22, (hy + y2) / 2 - (x2 - hx) * .22
-        path = f"M{hx} {hy} Q{mx:.0f} {my:.0f} {x2} {y2}"
-        s.append(f'<path d="{path}" fill="none" stroke="url(#violetCyan)" stroke-opacity=".24" stroke-width="1"/>')
-        s.append(f'<path d="{path}" fill="none" stroke="{accent}" stroke-opacity=".55" '
-                 f'stroke-width="1.1" stroke-dasharray="3 9" class="link" '
-                 f'style="animation-delay:-{i*1.3:.1f}s"/>')
-        s.append(f'<circle r="2.3" fill="{accent}" filter="url(#glow)">'
-                 f'<animateMotion dur="{6+i*0.9:.1f}s" repeatCount="indefinite" path="{path}" '
-                 f'begin="-{i*1.7:.1f}s"/></circle>')
-        s.append(f'<circle cx="{x2}" cy="{y2}" r="9" fill="{accent}" opacity=".10"/>')
-        s.append(f'<circle cx="{x2}" cy="{y2}" r="3.2" fill="{accent}"/>')
-        lx = x2 + (12 if x2 >= hx else -12)
-        anchor = "start" if x2 >= hx else "end"
-        s.append(txt(lx, y2 + 4, label, fill=MUTED, size=9.5, anchor=anchor, ls="1.6"))
-    # hub
-    s.append(f'<circle cx="{hx}" cy="{hy}" r="40" fill="{VIOLET}" opacity=".07" filter="url(#blur18)"/>')
-    s.append(f'<circle cx="{hx}" cy="{hy}" r="25" fill="#0d1121" stroke="url(#violetCyan)" stroke-width="1.2"/>')
-    star = (f'{hx},{hy-11} {hx+2.6},{hy-2.6} {hx+11},{hy} {hx+2.6},{hy+2.6} '
-            f'{hx},{hy+11} {hx-2.6},{hy+2.6} {hx-11},{hy} {hx-2.6},{hy-2.6}')
-    s.append(f'<polygon points="{star}" fill="{MINT}" filter="url(#glow)"/>')
-    s.append(txt(hx, hy + 44, "AGENT CORE", fill=DIM, size=8.5, anchor="middle", ls="2.2"))
+    # annotate the peak week
+    peak_i = vals.index(peak)
+    lx, ly = xs[peak_i], ys[peak_i]
+    label = f"PEAK {peak}"
+    if lx > px + pw - 110:
+        anchor, tx = "end", lx - 8
+    else:
+        anchor, tx = "start", lx + 8
+    s.append(f'<line x1="{lx:.1f}" y1="{ly:.1f}" x2="{lx:.1f}" y2="{ly-16:.1f}" '
+             f'stroke="{RED}" stroke-width=".9"/>')
+    s.append(f'<circle cx="{lx:.1f}" cy="{ly:.1f}" r="3.2" fill="{RED}"/>')
+    s.append(txt(tx, ly - 20, label, fill=RED, size=8.2, weight=600, ls=1.1,
+                 anchor=anchor))
+    s.append(txt(tx, ly - 9, dt.date.fromisoformat(weeks[peak_i][0]).strftime("%d %b").upper(),
+                 fill=MUTED, size=7.6, anchor=anchor, ls=".8"))
+
+    # live point
+    s.append(f'<circle cx="{xs[-1]:.1f}" cy="{ys[-1]:.1f}" r="7" fill="none" '
+             f'stroke="{RED}" stroke-width="1" class="live" opacity=".5"/>')
+    s.append(f'<circle cx="{xs[-1]:.1f}" cy="{ys[-1]:.1f}" r="2.6" fill="{RED}"/>')
+
+    # ── stats under the plot ────────────────────────────────────────────────
+    stats = [(f'{d["contribs"]:,}', "CONTRIBUTIONS / YR"),
+             (str(d["merged"]), "UPSTREAM MERGES"),
+             (str(d["repos"]), "PUBLIC REPOS")]
+    for i, (num, label) in enumerate(stats):
+        x = 536 + i * 211
+        if i:
+            s.append(vrule(x - 26, 312, 366, RULE))
+        s.append(txt(x, 344, num, fill=INK, size=31, weight=400, font=SERIF, ls="-0.8"))
+        s.append(txt(x, 362, label, fill=MUTED, size=8, ls=1.5))
+    s.append(txt(536, 396, f"LIVE — GITHUB GRAPHQL  ·  SYNCED {d['synced'].upper()}  ·  "
+                            f"LONGEST STREAK {d['longest']}D",
+                 fill=DIM, size=8, ls="1"))
+
+    # ── title block ─────────────────────────────────────────────────────────
+    s.append(rule(10, 410, 1190, INK))
+    for x in (350, 620, 890):
+        s.append(vrule(x, 410, 445, INK))
+    cells = [("LOCATION", "ISLAMABAD, PK — 33.6844 N, 73.0479 E"),
+             ("SHEET", "01 OF 03"),
+             ("REVISION", dt.datetime.strptime(d["synced"], "%d %b %Y").strftime("%Y.%m.%d")),
+             ("SOURCE", "LIVE GITHUB DATA")]
+    xs_cells = (10, 350, 620, 890)
+    for (label, value), x in zip(cells, xs_cells):
+        s.append(txt(x + 16, 424, label, fill=DIM, size=7.2, ls=1.6))
+        s.append(txt(x + 16, 439, value, fill=INK, size=9.2, weight=500))
     s.append('</svg>')
     return "".join(s)
 
 
 # ── mobile hero ──────────────────────────────────────────────────────────────
 def render_hero_mobile(d):
-    W, H = 640, 740
+    W, H = 640, 690
+    weeks, vals, _ = spark_data(d)
     s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" '
          f'viewBox="0 0 {W} {H}" role="img" aria-labelledby="hmt hmd">',
-         '<title id="hmt">Hasnaat Hussain — AI/ML engineer</title>',
-         f'<desc id="hmd">A portrait-format aurora banner with a small agent '
-         f'constellation. {d["contribs"]:,} contributions in the last year, '
+         '<title id="hmt">Hasnaat Hussain — field notes</title>',
+         f'<desc id="hmd">A portrait field-notes plate. {d["contribs"]:,} contributions, '
          f'{d["merged"]} merged upstream pull requests, {d["repos"]} public repositories.</desc>',
          "<style>",
-         "@keyframes twinkle{0%,100%{opacity:.15}50%{opacity:.65}}",
-         "@keyframes dash{to{stroke-dashoffset:-160}}",
-         "@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}",
-         "@keyframes blink{0%,48%{opacity:1}49%,100%{opacity:0}}",
-         ".twinkle{animation:twinkle 4.8s ease-in-out infinite}",
-         ".rise{animation:fade .9s cubic-bezier(.22,.7,.2,1) both}",
-         ".link{animation:dash 7s linear infinite}",
-         ".caret{animation:blink 1.15s steps(1) infinite}",
+         "@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}",
+         "@keyframes fade{from{opacity:0}to{opacity:1}}",
+         ".live{animation:pulse 3.4s ease-in-out infinite}",
+         ".rise{animation:fade 1.1s ease-out both}",
          "@media (prefers-reduced-motion: reduce){*{animation:none!important}}",
          "</style>",
-         defs_common(W, H)]
-    s.append(frame(W, H, rx=18))
-    s.append('<ellipse cx="90" cy="0" rx="300" ry="190" fill="url(#violetBlob)" filter="url(#blur60)"/>')
-    s.append('<ellipse cx="600" cy="700" rx="300" ry="190" fill="url(#cyanBlob)" filter="url(#blur60)"/>')
-    s.append('<ellipse cx="480" cy="20" rx="190" ry="120" fill="url(#roseBlob)" filter="url(#blur60)"/>')
-    s.append(stars(23, 40, 16, 18, 624, 684))
-
-    s.append(f'<g class="rise">')
-    s.append(f'<circle cx="40" cy="59" r="3" fill="{MINT}"/>')
-    s.append(txt(52, 63, "OPEN SOURCE · AI INFRASTRUCTURE", fill=MUTED, size=10, ls="2.1", weight=500))
-    s.append('</g>')
-    s.append(f'<g class="rise" style="animation-delay:.08s">')
-    s.append(txt(36, 136, "Hasnaat", fill="url(#nameFill)", size=52, weight=300, font=SANS, ls="-1.2"))
-    s.append(txt(36, 188, "Hussain", fill="url(#nameFill)", size=52, weight=300, font=SANS, ls="-1.2"))
-    s.append('</g>')
-    s.append(f'<g class="rise" style="animation-delay:.16s">')
-    s.append(txt(38, 225, "Building the quiet layer", fill="#d3d7f2", size=23, font=SERIF,
-                 extra='font-style="italic"'))
-    s.append(txt(38, 253, "beneath intelligent software.", fill="#d3d7f2", size=23, font=SERIF,
-                 extra='font-style="italic"'))
-    s.append(txt(38, 285, "AI/ML engineer — agent infrastructure", fill=INK2, size=13))
-    s.append(txt(38, 305, "and reliable LLM integrations.", fill=INK2, size=13))
+         plate(W, H),
+         masthead(W, d, "01")]
+    s.append('<g class="rise">')
+    s.append(txt(32, 84, "01 — OPERATOR", fill=RED, size=8.6, weight=600, ls=2.2))
+    s.append(txt(30, 154, "Hasnaat", fill=INK, size=64, weight=400, font=SERIF, ls="-2"))
+    s.append(txt(30, 212, "Hussain", fill=INK, size=64, weight=400, font=SERIF, ls="-2"))
+    s.append(rule(32, 232, 608, INK))
+    s.append(txt(32, 262, "Agent infrastructure, reliable LLM", fill=INK2, size=17,
+                 font=SERIF, extra='font-style="italic"'))
+    s.append(txt(32, 284, "integrations, and the data paths", fill=INK2, size=17,
+                 font=SERIF, extra='font-style="italic"'))
+    s.append(txt(32, 306, "underneath them.", fill=INK2, size=17,
+                 font=SERIF, extra='font-style="italic"'))
+    s.append(txt(32, 336, "ISLAMABAD  ·  33.6844 N / 73.0479 E", fill=DIM,
+                 size=8, ls=1.4))
     s.append('</g>')
 
-    # stat strip
-    s.append(f'<g class="rise" style="animation-delay:.24s">')
-    vals = [(f'{d["contribs"]:,}', "CONTRIBUTIONS", INK),
-            (str(d["merged"]), "MERGED UPSTREAM", MINT),
-            (str(d["repos"]), "PUBLIC REPOS", CYAN)]
-    for i, (num, label, col) in enumerate(vals):
-        x = 38 + i * 196
-        s.append(txt(x, 356, num, fill=col, size=27, weight=600, font=SANS, ls="-.6"))
-        s.append(txt(x, 374, label, fill=MUTED, size=9, ls="1.1"))
+    px, py, pw, ph = 32, 372, 576, 104
+    xs, ys, peak, base = series(vals, px, py, pw, ph)
+    line = smooth_path(list(zip(xs, ys)))
+    area = line + f" L{xs[-1]:.1f} {base:.1f} L{xs[0]:.1f} {base:.1f} Z"
+    s.append(txt(32, 362, "FIG. 01 — CONTRIBUTIONS / 53 WEEKS", fill=INK,
+                 size=8.2, weight=600, ls=1.5))
+    s.append(txt(608, 362, "√ SCALE", fill=MUTED, size=7.6, anchor="end", ls=1))
+    s.append(f'<rect x="{px}" y="{py}" width="{pw}" height="{ph}" fill="none" '
+             f'stroke="{RULE2}"/>')
+    s.append(f'<path d="{area}" fill="{RED}" opacity=".08"/>')
+    s.append(f'<path d="{line}" fill="none" stroke="{RED}" stroke-width="1.9" '
+             f'stroke-linejoin="round"/>')
+    s.append(f'<line x1="{px}" y1="{base:.1f}" x2="{px+pw}" y2="{base:.1f}" '
+             f'stroke="{INK}"/>')
+    s.append(month_ticks(weeks, xs, int(base), top=py, xmax=px+pw, size=7.4, min_gap=62))
+    s.append(f'<circle cx="{xs[-1]:.1f}" cy="{ys[-1]:.1f}" r="2.4" fill="{RED}"/>')
+
+    stats = [(f'{d["contribs"]:,}', "CONTRIBUTIONS"),
+             (str(d["merged"]), "MERGED"),
+             (str(d["repos"]), "REPOS")]
+    for i, (num, label) in enumerate(stats):
+        x = 32 + i * 194
         if i:
-            s.append(f'<line x1="{x-24}" y1="332" x2="{x-24}" y2="368" stroke="{LINE}"/>')
-    s.append('</g>')
+            s.append(vrule(x - 20, 512, 556, RULE))
+        s.append(txt(x, 540, num, fill=INK, size=26, weight=400, font=SERIF, ls="-.6"))
+        s.append(txt(x, 556, label, fill=MUTED, size=7.8, ls=1.4))
+    s.append(txt(32, 580, f"SYNCED {d['synced'].upper()}  ·  LONGEST {d['longest']}D",
+                 fill=DIM, size=7.8, ls="1"))
 
-    # constellation
-    hx, hy = 320, 550
-    sats = [(176, 474, "tools", VIOLET, "end"), (470, 474, "traces", CYAN, "start"),
-            (188, 658, "evals", ROSE, "end"), (456, 658, "data", GOLD, "start")]
-    s.append('<g opacity=".9">')
-    s.append(f'<circle cx="{hx}" cy="{hy}" r="152" fill="none" stroke="{INK}" stroke-opacity=".07" stroke-dasharray="1 7"/>')
-    s.append(f'<circle cx="{hx}" cy="{hy}" r="96" fill="none" stroke="{INK}" stroke-opacity=".08" stroke-dasharray="2 5">'
-             f'<animateTransform attributeName="transform" type="rotate" from="0 {hx} {hy}" '
-             f'to="360 {hx} {hy}" dur="60s" repeatCount="indefinite"/></circle>')
-    s.append('</g>')
-    for i, (x2, y2, label, accent, anchor) in enumerate(sats):
-        mx, my = (hx + x2) / 2 + (y2 - hy) * .22, (hy + y2) / 2 - (x2 - hx) * .22
-        path = f"M{hx} {hy} Q{mx:.0f} {my:.0f} {x2} {y2}"
-        s.append(f'<path d="{path}" fill="none" stroke="url(#violetCyan)" stroke-opacity=".24"/>')
-        s.append(f'<path d="{path}" fill="none" stroke="{accent}" stroke-opacity=".55" '
-                 f'stroke-width="1.1" stroke-dasharray="3 9" class="link" style="animation-delay:-{i*1.3:.1f}s"/>')
-        s.append(f'<circle r="2.2" fill="{accent}" filter="url(#glow)">'
-                 f'<animateMotion dur="{6+i*0.8:.1f}s" repeatCount="indefinite" path="{path}" begin="-{i*1.5:.1f}s"/></circle>')
-        s.append(f'<circle cx="{x2}" cy="{y2}" r="8" fill="{accent}" opacity=".10"/>')
-        s.append(f'<circle cx="{x2}" cy="{y2}" r="3" fill="{accent}"/>')
-        if anchor == "end":
-            s.append(txt(x2 - 13, y2 + 4, label, fill=MUTED, size=10, anchor="end", ls="1.4"))
-        elif anchor == "middle":
-            s.append(txt(x2, y2 - 14, label, fill=MUTED, size=10, anchor="middle", ls="1.4"))
-        else:
-            s.append(txt(x2 + 13, y2 + 4, label, fill=MUTED, size=10, anchor="start", ls="1.4"))
-    s.append(f'<circle cx="{hx}" cy="{hy}" r="25" fill="#0d1121" stroke="url(#violetCyan)" stroke-width="1.2"/>')
-    star = (f'{hx},{hy-11} {hx+2.6},{hy-2.6} {hx+11},{hy} {hx+2.6},{hy+2.6} '
-            f'{hx},{hy+11} {hx-2.6},{hy+2.6} {hx-11},{hy} {hx-2.6},{hy-2.6}')
-    s.append(f'<polygon points="{star}" fill="{MINT}" filter="url(#glow)"/>')
-    s.append(txt(hx, hy + 42, "AGENT CORE", fill=DIM, size=8.5, anchor="middle", ls="2.2"))
-
-    s.append(f'<g class="rise" style="animation-delay:.32s">')
-    s.append(txt(38, 716, "$", fill=MINT, size=11, weight=500))
-    s.append(txt(52, 716, "currently → agent tooling, tracing, data paths", fill=MUTED, size=11))
-    s.append(f'<rect x="{52 + len("currently → agent tooling, tracing, data paths") * 6.6 + 2:.1f}" '
-             f'y="705" width="6" height="12" fill="{MINT}" class="caret" opacity=".9"/>')
-    s.append('</g>')
+    s.append(rule(10, 596, 630, INK))
+    s.append(vrule(320, 596, 680, INK))
+    s.append(rule(10, 638, 630, INK))
+    cells = [("LOCATION", "ISLAMABAD, PK"), ("SHEET", "01 OF 03"),
+             ("REVISION", dt.datetime.strptime(d["synced"], "%d %b %Y").strftime("%Y.%m.%d")),
+             ("SOURCE", "LIVE GITHUB DATA")]
+    for i, (label, value) in enumerate(cells):
+        x = 26 + (i % 2) * 310
+        y = 614 if i < 2 else 656
+        s.append(txt(x, y, label, fill=DIM, size=7, ls=1.5))
+        s.append(txt(x, y + 14, value, fill=INK, size=8.8, weight=500))
     s.append('</svg>')
     return "".join(s)
 
 
-
-# ── neofetch card ────────────────────────────────────────────────────────────
-def spark_data(d):
-    weeks = d["weeks"][-53:]
-    vals = [v for _, v in weeks]
-    peak = max(vals) if vals else 1
-    return weeks, vals, peak
-
-
+# ── operator specimen ────────────────────────────────────────────────────────
 def render_neofetch(d):
-    W, H = 1200, 660
+    W, H = 1200, 684
     s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" '
          f'viewBox="0 0 {W} {H}" role="img" aria-labelledby="nt nd">',
-         '<title id="nt">Hasnaat Hussain — terminal profile</title>',
-         f'<desc id="nd">A terminal-shaped profile card. {d["name"]}, AI/ML engineer in '
-         f'{d["location"]}. {d["contribs"]:,} contributions in the last year, '
-         f'{d["merged"]} merged and {d["open"]} open upstream pull requests, '
-         f'{d["repos"]} public repositories. A live ASCII portrait sits beside the stats.</desc>',
+         '<title id="nt">Hasnaat Hussain — operator specimen</title>',
+         f'<desc id="nd">A printed specimen sheet: an ASCII portrait of Hasnaat '
+         f'Hussain beside monospaced specifications. {d["contribs"]:,} contributions, '
+         f'{d["merged"]} merged upstream pull requests, {d["open"]} in review, '
+         f'{d["repos"]} public repositories.</desc>',
          "<style>",
-         "@keyframes rise{from{transform:scaleY(0)}to{transform:scaleY(1)}}",
+         "@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}",
          "@keyframes blink{0%,48%{opacity:1}49%,100%{opacity:0}}",
-         "@keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}",
-         "@keyframes sheen{0%{transform:translateX(-120px)}100%{transform:translateX(1250px)}}",
+         "@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}",
          ".bar{transform-box:fill-box;transform-origin:center bottom;"
-         "animation:rise .7s cubic-bezier(.2,.75,.2,1) both}",
-         ".caret{animation:blink 1.2s steps(1) infinite}",
-         ".pulse{animation:pulse 3.6s ease-in-out infinite}",
-         ".sheen{animation:sheen 9s ease-in-out infinite}",
+         "animation:grow .7s cubic-bezier(.2,.75,.2,1) both}",
+         ".caret{animation:blink 1.1s steps(1) infinite}",
+         ".live{animation:pulse 3.4s ease-in-out infinite}",
          "@media (prefers-reduced-motion: reduce){*{animation:none!important}}",
          "</style>",
-         defs_common(W, H)]
-    s.append(frame(W, H))
-    # title bar
-    s.append(f'<path d="M20 .5h1160a20 20 0 0 1 20 20v23.5H.5V20.5a20 20 0 0 1 20-20z" fill="#0e1222"/>')
-    s.append(f'<rect x="1" y="44" width="1198" height="1" fill="{LINE}"/>')
-    for cx, c in ((24, "#ff7b8a"), (44, "#ffd18a"), (64, "#7ee0b8")):
-        s.append(f'<circle cx="{cx}" cy="22" r="5" fill="{c}" opacity=".9"/>')
-    s.append(txt(84, 27, "hasnaat@aurora", fill="#c6cce6", size=11.5, weight=500))
-    s.append(txt(84 + 104, 27, ": ~/profile — zsh", fill=DIM, size=11.5))
-    s.append(txt(1180, 27, f"synced {d['synced']} · 120×40", fill=DIM, size=10.5, anchor="end"))
-    # a barely-there aurora behind the card
-    s.append(f'<ellipse cx="1080" cy="620" rx="330" ry="200" fill="url(#violetBlob)" opacity=".20" filter="url(#blur60)"/>')
-    s.append(f'<ellipse cx="210" cy="80" rx="260" ry="150" fill="url(#cyanBlob)" opacity=".12" filter="url(#blur60)"/>')
+         plate(W, H),
+         masthead(W, d, "02")]
+    s.append(txt(32, 84, "FIG. 02 — OPERATOR", fill=RED, size=8.6, weight=600, ls=2))
 
-    # left: ASCII portrait
-    s.append(txt(52, 82, "// portrait", fill=DIM, size=9.5, ls="2.2"))
-    s.append(lg("portraitFill", [(0, MINT), (.38, CYAN), (.72, "#9fb6ff"), (1, VIOLET)], 0, 0, 0, 1))
-    s.append(f'<g opacity=".98">')
+    # portrait as a printed figure
+    s.append(f'<rect x="29.5" y="96.5" width="286" height="250" fill="none" '
+             f'stroke="{RULE}"/>')
+    s.append(f'<rect x="26" y="90" width="5" height="5" fill="{RED}"/>')
     for i, row in enumerate(ASCII_ROWS):
-        y = 100 + i * 11.6
-        s.append(f'<text x="52" y="{y:.1f}" font-family="{MONO}" font-size="10.4" '
-                 f'fill="url(#portraitFill)" xml:space="preserve">{esc(row)}</text>')
-    s.append('</g>')
-    # palette
-    s.append(f'<line x1="52" y1="380" x2="344" y2="380" stroke="{LINE}"/>')
-    s.append(txt(52, 404, "// palette", fill=DIM, size=9.5, ls="2.2"))
-    swatches = [("aurora", VIOLET), ("signal", CYAN), ("bloom", ROSE),
-                ("mint", MINT), ("gold", GOLD), ("ink", INK)]
-    for i, (name, c) in enumerate(swatches):
-        col, row = i % 3, i // 3
-        x, y = 52 + col * 100, 418 + row * 24
-        s.append(f'<rect x="{x}" y="{y}" width="10" height="10" rx="3" fill="{c}"/>')
-        s.append(txt(x + 17, y + 9, name, fill=MUTED, size=9.5))
-    # mood line
-    s.append(f'<line x1="52" y1="486" x2="344" y2="486" stroke="{LINE}"/>')
-    s.append(txt(52, 516, "The details are", fill="#b7bdd8", size=17, font=SERIF,
-                 extra='font-style="italic"'))
-    s.append(txt(52, 538, "the design.", fill="#b7bdd8", size=17, font=SERIF,
-                 extra='font-style="italic"'))
-    s.append(txt(52, 566, "— a note to self", fill=DIM, size=10))
-    # faint location stamp
-    s.append(f'<path d="M52 606h3l1-3 1 3h3l-2.5 2 1 3-2.5-2-2.5 2 1-3z" fill="{MUTED}" opacity=".7"/>')
-    s.append(txt(66, 611, "33.6844° N, 73.0479° E", fill=DIM, size=9.5, ls=".6"))
+        y = 108 + i * 11.7
+        s.append(f'<text x="36" y="{y:.1f}" font-family="{MONO}" font-size="10.4" '
+                 f'fill="{INK}" xml:space="preserve">{esc(row)}</text>')
+    s.append(txt(32, 362, "RENDERED FROM AVATAR  /  44 × 21  /  10.4 PX MONO",
+                 fill=DIM, size=7.8, ls=1.2))
 
-    # right column
-    X = 400
-    s.append(txt(X, 96, d["name"], fill="url(#nameFill)", size=30, weight=600, font=SANS, ls="-.4"))
-    s.append(f'<circle cx="{X+2}" cy="115" r="2.4" fill="{MINT}" class="pulse"/>')
-    s.append(txt(X + 12, 119, "AI/ML engineer  ·  Islamabad, Pakistan  ·  open source",
-                 fill=MUTED, size=11.5))
-    # live chip
-    s.append(f'<rect x="1078" y="80" width="78" height="26" rx="13" fill="#101628" stroke="{LINE2}"/>')
-    s.append(f'<circle cx="1092" cy="93" r="2.8" fill="{MINT}" class="pulse"/>')
-    s.append(txt(1101, 97, "live data", fill="#a9b2cc", size=9.5, ls=".8"))
+    # inks legend — a small print-nerd detail
+    s.append(rule(32, 386, 316, RULE))
+    s.append(txt(32, 404, "INKS", fill=MUTED, size=8.2, ls=1.8, weight=600))
+    inks = [("INK 100", INK, False), ("VERMILION 032", RED, False), ("PAPER", PAPER, True)]
+    for i, (label, color, outline) in enumerate(inks):
+        x = 32 + i * 96
+        stroke = f'stroke="{INK}" stroke-width="1"' if outline else ""
+        s.append(f'<rect x="{x}" y="414" width="9" height="9" fill="{color}" {stroke}/>')
+        s.append(txt(x + 14, 422, label, fill=MUTED, size=7.6, ls=".5"))
+
+    s.append(rule(32, 446, 316, RULE))
+    s.append(txt(32, 482, "The details are", fill=INK2, size=20, font=SERIF,
+                 extra='font-style="italic"'))
+    s.append(txt(32, 506, "the design.", fill=INK2, size=20, font=SERIF,
+                 extra='font-style="italic"'))
+    s.append(txt(32, 528, "— A NOTE TO SELF", fill=DIM, size=7.6, ls=1.4))
+    s.append(txt(32, 558, "33.6844° N  /  73.0479° E", fill=MUTED, size=8, ls=".8"))
+    s.append(barcode(32, 578, 120, 22, seed=5))
+    s.append(txt(32, 612, "H.H. — " + dt.datetime.strptime(d["synced"], "%d %b %Y").strftime("%Y.%m.%d"),
+                 fill=DIM, size=7.2, ls="1"))
+
+    # ── right: specifications ───────────────────────────────────────────────
+    X, R = 400, 1168
+    s.append(txt(X, 84, "OPERATOR / SPECIMEN", fill=RED, size=8.6, weight=600, ls=2))
+    s.append(txt(X, 132, d["name"], fill=INK, size=47, weight=400, font=SERIF, ls="-1.2"))
+    s.append(txt(X, 156, "AI/ML engineer — agent infrastructure · reliable LLM integrations",
+                 fill=MUTED, size=10.6))
+    s.append(rule(X, 174, R, INK))
 
     rows = [
-        ("role", "AI/ML engineer — agent infrastructure"),
-        ("focus", "agent tooling · reliable LLM integrations"),
-        ("stack", "Python · TypeScript · C++ · Rust · SQL"),
-        ("tools", "Pydantic AI · FastAPI · MCP · Next.js"),
-        ("shell", "zsh · VS Code · uv · ruff"),
-        ("base", f'{d["location"]} · UTC+5'),
+        ("ROLE", "AI/ML engineer"),
+        ("FOCUS", "agent tooling · reliable LLM integrations"),
+        ("STACK", "Python · TypeScript · C++ · Rust · SQL"),
+        ("TOOLS", "Pydantic AI · FastAPI · MCP · Next.js"),
+        ("SHELL", "zsh · VS Code · uv · ruff"),
+        ("BASE", f'{d["location"]} · UTC+5'),
     ]
-    y = 158
-    for k, v in rows:
-        s.append(txt(X, y, k, fill=VIOLET, size=11.5, weight=500))
-        s.append(txt(X + 76, y, v, fill=INK2, size=11.5))
-        y += 25
+    y = 205
+    for label, value in rows:
+        s.append(txt(X, y, label, fill=INK, size=8.4, weight=600, ls=1.8))
+        vx = R - len(value) * 6.75
+        lx = X + len(label) * 5.6 + 8
+        s.append(leader(lx, vx - 10, y - 3))
+        s.append(txt(R, y, value, fill=INK2, size=11, anchor="end"))
+        y += 26
+    s.append(rule(X, 356, R, INK))
 
-    s.append(f'<line x1="{X}" y1="318" x2="1156" y2="318" stroke="{LINE}"/>')
-    s.append(txt(X, 346, "github signal", fill=GOLD, size=10, ls="2.2", weight=500))
-    s.append(txt(1156, 346, "last 12 months", fill=DIM, size=9.5, anchor="end", ls="1"))
-
-    stats = [(f'{d["contribs"]:,}', "contributions", "this year", INK),
-             (str(d["merged"]), "upstream merges", "across 10 projects", MINT),
-             (str(d["open"]), "upstream open", "in review", GOLD),
-             (str(d["repos"]), "public repos", f'{d["own"]} own · {d["forks"]} forks', CYAN)]
-    for i, (num, label, sub, col) in enumerate(stats):
-        cx = X + i * 190
-        s.append(txt(cx, 390, num, fill=col, size=31, weight=600, font=SANS, ls="-1"))
-        s.append(txt(cx, 410, label, fill="#c9cee4", size=10.5, weight=500, ls=".4"))
-        s.append(txt(cx, 426, sub, fill=DIM, size=9.5))
-
-    # sparkline
+    # signal
+    s.append(txt(X, 380, "SIGNAL / 53 WEEKS", fill=RED, size=8.4, weight=600, ls=1.8))
+    s.append(txt(R, 380, f"LONGEST {d['longest']}D  ·  CURRENT {d['current']}D",
+                 fill=MUTED, size=8.2, anchor="end", ls="1"))
     weeks, vals, peak = spark_data(d)
-    bx, by, pitch, bw, maxh = X, 506, 14, 8, 34
-    s.append(txt(X, 462, f"commit pulse · per week · peak {peak}", fill=MUTED, size=9.5))
-    s.append(txt(1156, 462, f"longest streak {d['longest']}d", fill=DIM, size=9.5, anchor="end"))
+    bx, by, pitch, bw, maxh = X, 448, 14.3, 8.6, 44
     for i, v in enumerate(vals):
-        h = 2 + math.sqrt(v / peak) * maxh if peak else 2
-        col = ("#272d4d" if v == 0 else
-               "#3b3a72" if v < peak * .25 else
-               "#5b4a9e" if v < peak * .5 else
-               "#8a6ce0" if v < peak * .78 else MINT)
-        s.append(f'<rect class="bar" x="{bx+i*pitch}" y="{by-h:.1f}" width="{bw}" '
-                 f'height="{h:.1f}" rx="2" fill="{col}" style="animation-delay:{i*11}ms">'
+        h = 2 + (math.sqrt(v / peak) if peak else 0) * maxh
+        col = (PAPER2 if v == 0 else
+               "#b9ae94" if v < peak * .25 else
+               "#8f876f" if v < peak * .5 else
+               "#4d4839" if v < peak * .78 else RED)
+        s.append(f'<rect class="bar" x="{bx+i*pitch:.1f}" y="{by-h:.1f}" width="{bw}" '
+                 f'height="{h:.1f}" fill="{col}" style="animation-delay:{i*11}ms">'
                  f'<title>{weeks[i][0]}: {v} contributions</title></rect>')
-    s.append(f'<line x1="{X}" y1="{by+4}" x2="1140" y2="{by+4}" stroke="{LINE}"/>')
+    s.append(f'<line x1="{X}" y1="{by+3}" x2="{R-8}" y2="{by+3}" stroke="{INK}"/>')
+    s.append(txt(X, 470, f"PER WEEK  /  PEAK {peak}", fill=DIM, size=7.6, ls="1.2"))
+    s.append(txt(R, 470, f"MEDIAN {sorted(vals)[len(vals)//2]}", fill=DIM, size=7.6,
+                 anchor="end", ls="1.2"))
 
-    # bottom links + now
-    s.append(f'<line x1="{X}" y1="540" x2="1156" y2="540" stroke="{LINE}"/>')
-    s.append(txt(X, 568, "$ git remote -v", fill=DIM, size=10))
-    links = [("origin", "github.com/" + USER, CYAN),
-             ("web", d["site"], VIOLET),
-             ("mail", "hasnaat.hussain.2@gmail.com", MINT)]
-    y = 590
-    for k, v, c in links:
-        s.append(txt(X, y, k, fill=c, size=10.5, weight=500))
-        s.append(txt(X + 62, y, v, fill="#a8b0ca", size=10.5))
-        y += 18
-    s.append(txt(X, 646, "$ ", fill=MINT, size=10.5))
-    s.append(f'<rect x="{X+18}" y="636" width="6" height="11" fill="{MINT}" class="caret" opacity=".85"/>')
+    # stats
+    stats = [(f'{d["contribs"]:,}', "CONTRIBUTIONS", "THIS YEAR", INK),
+             (str(d["merged"]), "MERGED", "10 PROJECTS", INK),
+             (str(d["open"]), "IN REVIEW", "OPEN PRS", RED),
+             (str(d["repos"]), "PUBLIC REPOS", f'{d["own"]} OWN · {d["forks"]} FORKS', INK)]
+    for i, (num, label, sub, col) in enumerate(stats):
+        x = X + i * 190
+        if i:
+            s.append(vrule(x - 24, 496, 552, RULE))
+        s.append(txt(x, 522, num, fill=col, size=32, weight=400, font=SERIF, ls="-.8"))
+        s.append(txt(x, 540, label, fill=INK, size=8, weight=600, ls=1.5))
+        s.append(txt(x, 554, sub, fill=DIM, size=7.4, ls="1"))
+    s.append(rule(X, 572, R, RULE))
 
-    s.append(txt(790, 568, "// now", fill=MUTED, size=10, ls="2"))
-    now = [
-        ("shipping", "productionos — guardrails for coding agents", VIOLET),
-        ("reviewing", "grouping-set spill coverage in DataFusion", CYAN),
-        ("reading", "trace spans, one execution path at a time", MINT),
-    ]
-    y = 592
-    for k, v, c in now:
-        s.append(f'<circle cx="794" cy="{y-3.5:.1f}" r="2.2" fill="{c}"/>')
-        s.append(txt(804, y, v, fill="#aeb5cd", size=10.5))
-        y += 20
+    s.append(txt(X, 602, "CURRENTLY", fill=RED, size=8.2, weight=600, ls=1.8))
+    s.append(txt(X + 82, 602, "agent tooling, tracing, and the data paths underneath.",
+                 fill=INK2, size=13.5, font=SERIF, extra='font-style="italic"'))
+    s.append(f'<rect x="{X + 82 + len("agent tooling, tracing, and the data paths underneath.") * 6.2:.1f}" '
+             f'y="589" width="6" height="14" fill="{RED}" class="caret"/>')
+    s.append(txt(X, 636, "ORIGIN", fill=DIM, size=7.6, ls=1.2))
+    s.append(txt(X + 52, 636, "github.com/" + USER, fill=INK2, size=9.4))
+    s.append(txt(X + 270, 636, "WEB", fill=DIM, size=7.6, ls=1.2))
+    s.append(txt(X + 304, 636, d["site"], fill=INK2, size=9.4))
+    s.append(txt(X + 500, 636, "MAIL", fill=DIM, size=7.6, ls=1.2))
+    s.append(txt(X + 540, 636, "hasnaat.hussain.2@gmail.com", fill=INK2, size=9.4))
     s.append('</svg>')
     return "".join(s)
 
 
-# ── link pills ───────────────────────────────────────────────────────────────
+# ── printed link tags ────────────────────────────────────────────────────────
 ICONS = {
     "globe": ('<circle cx="12" cy="12" r="8.2"/><ellipse cx="12" cy="12" rx="3.6" ry="8.2"/>'
               '<path d="M4 12h16M5.3 7.2h13.4M5.3 16.8h13.4"/>'),
@@ -700,35 +690,31 @@ ICONS = {
 }
 
 
-def render_pill(label, icon, accent, out):
-    W, H = 152, 40
+def render_pill(label, icon, index, out):
+    W, H = 150, 36
     s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" '
          f'viewBox="0 0 {W} {H}" role="img" aria-label="{esc(label)}">',
-         "<defs>" + lg("pill", [(0, "#11152a"), (1, "#0b0f1e")])
-         + lg("edge", [(0, accent, ".55"), (1, "#2c3552", ".55")], 0, 0, 1, 1)
-         + f'<filter id="g"><feGaussianBlur stdDeviation="2.2" result="b"/>'
-           f'<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
-         + "</defs>",
-         f'<rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="20" fill="url(#pill)"/>',
-         f'<rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="20" fill="none" stroke="url(#edge)"/>',
-         f'<circle cx="23" cy="20" r="12" fill="{accent}" opacity=".10"/>',
-         f'<g transform="translate(15.5 12.5) scale(.72)" fill="none" stroke="{accent}" '
-         f'stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" filter="url(#g)">',
+         f'<rect width="{W}" height="{H}" fill="{PAPER}"/>',
+         f'<rect x=".5" y=".5" width="{W-1}" height="{H-1}" fill="none" '
+         f'stroke="{INK}" stroke-width="1"/>',
+         txt(10, 22.5, index, fill=RED, size=8.4, weight=600, ls="1"),
+         f'<g transform="translate(31 10.5) scale(.64)" fill="none" stroke="{INK}" '
+         f'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">',
          ICONS[icon], "</g>",
-         txt(42, 24.5, label.upper(), fill="#d5d9ec", size=10.5, weight=600, ls="1.5"),
-         txt(134, 24.5, "↗", fill=accent, size=11, weight=500),
+         txt(50, 22.5, label.upper(), fill=INK, size=8.8, weight=600, ls=1.3),
+         txt(136, 22.5, "↗", fill=RED, size=10.5, weight=500),
          "</svg>"]
     (ASSETS / "links").mkdir(parents=True, exist_ok=True)
     (ASSETS / "links" / out).write_text("".join(s))
 
 
-# ── snake frame ──────────────────────────────────────────────────────────────
-SNAKE_EMPTY = "#101527"
-SNAKE_STOPS = ["#101527", "#282454", "#463184", "#6d4dba", "#a07ff0"]
+# ── contribution register ────────────────────────────────────────────────────
+SNAKE_STOPS = ["#e3d8bf", "#e6bba6", "#d18f6f", "#b45a38", "#7e2a10"]
+SNAKE_EMPTY = "#e3d8bf"
 
 
 def render_snake(raw: str, d):
-    W, H = 1200, 356
+    W, H = 1200, 440
     body = raw.split("<svg", 1)[1]
     props = re.match(r'([^>]*)>(.*)</svg>\s*$', body, re.S)
     attrs, inner = props.group(1), props.group(2)
@@ -737,8 +723,8 @@ def render_snake(raw: str, d):
     sh = re.search(r'height="([\d.]+)"', attrs).group(1)
     vx, vy = (float(v) for v in vb.split()[:2])
 
-    # recolour snk's own palette so the snake sits inside our aurora world
-    inner = re.sub(r'--cs:[^;}]+', f'--cs:{MINT}', inner)
+    # recolour snk's palette: red-tinted register, ink snake with a red head
+    inner = re.sub(r'--cs:[^;}]+', f'--cs:{RED}', inner)
     inner = re.sub(r'--ce:[^;}]+', f'--ce:{SNAKE_EMPTY}', inner)
     inner = re.sub(r'--cb:[^;}]+', '--cb:#00000000', inner)
     for i, c in enumerate(SNAKE_STOPS):
@@ -746,69 +732,86 @@ def render_snake(raw: str, d):
 
     weeks = d["weeks"][-53:]
     ncols = len(weeks)
-    pitch, cell = 16, 12
+    pitch, cell = 18, 14
+    scale = pitch / 16
     gw = ncols * pitch - 4
     gx = (W - gw) / 2
-    gy = 158
-    nest_x = gx - 2 - vx
-    nest_y = gy - 2 - vy
+    gy = 126
 
     s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" '
          f'viewBox="0 0 {W} {H}" role="img" aria-labelledby="st sd">',
-         '<title id="st">A year of commits, eaten by a snake</title>',
+         '<title id="st">Contribution register — a year eaten by a snake</title>',
          f'<desc id="sd">{d["contribs"]:,} GitHub contributions in the last year, '
-         f'drawn as a contribution grid with an animated snake. Longest streak '
+         f'drawn as a printed register with an animated snake. Longest streak '
          f'{d["longest"]} days, current streak {d["current"]} days.</desc>',
          "<style>",
-         ".s{filter:drop-shadow(0 0 3px rgba(142,240,200,.45))}",
-         ".s.s0{fill:#effff9}.s.s1{fill:#8ef0c8}.s.s2{fill:#56c9b2;opacity:.92}"
-         ".s.s3{fill:#369a94;opacity:.78}",
+         ".s.s0{fill:" + RED + "}.s.s1{fill:" + INK + "}"
+         ".s.s2{fill:" + INK + ";opacity:.82}.s.s3{fill:" + INK + ";opacity:.6}",
          ".c{shape-rendering:geometricPrecision}",
+         ".u{display:none}",
          "@media (prefers-reduced-motion: reduce){.s{animation:none!important}}",
          "</style>",
-         defs_common(W, H)]
-    s.append(frame(W, H))
-    # title bar
-    s.append(f'<path d="M20 .5h1160a20 20 0 0 1 20 20v23.5H.5V20.5a20 20 0 0 1 20-20z" fill="#0e1222"/>')
-    s.append(f'<rect x="1" y="44" width="1198" height="1" fill="{LINE}"/>')
-    for cx, c in ((24, "#ff7b8a"), (44, "#ffd18a"), (64, "#7ee0b8")):
-        s.append(f'<circle cx="{cx}" cy="22" r="5" fill="{c}" opacity=".9"/>')
-    s.append(txt(84, 27, f"~/{USER.lower()}/contributions", fill="#c6cce6", size=11.5, weight=500))
-    s.append(txt(1180, 27, "a snake ate my commits", fill=DIM, size=10.5, anchor="end"))
-    s.append(f'<ellipse cx="600" cy="190" rx="420" ry="150" fill="url(#violetBlob)" opacity=".18" filter="url(#blur60)"/>')
-    s.append(f'<ellipse cx="{gx+gw*.7:.0f}" cy="250" rx="260" ry="90" fill="url(#mintBlob)" opacity=".12" filter="url(#blur60)"/>')
+         plate(W, H),
+         masthead(W, d, "03")]
 
-    # header stats
-    s.append(txt(gx, 100, f'{d["contribs"]:,}', fill=INK, size=32, weight=600, font=SANS, ls="-.8"))
-    lx = gx + (len(f'{d["contribs"]:,}') * 18.5) + 12
-    s.append(txt(lx, 100, "contributions in the last year", fill=INK2, size=12.5))
-    s.append(txt(gx + gw, 100, f'longest streak {d["longest"]}d  ·  current {d["current"]}d',
-                 fill=MUTED, size=11.5, anchor="end"))
+    peak_week, peak_val = max(d["weeks"][-53:], key=lambda w: w[1])
+    s.append(txt(gx, 92, f'{d["contribs"]:,}', fill=INK, size=46, weight=400,
+                 font=SERIF, ls="-1.4"))
+    s.append(txt(gx + 138, 88, "CONTRIBUTIONS", fill=INK, size=8.4, weight=600, ls=1.8))
+    s.append(txt(gx + 138, 100, "LAST 12 MONTHS", fill=DIM, size=7.6, ls=1.2))
+    s.append(txt(gx + gw, 92, f"LONGEST {d['longest']}D  ·  CURRENT {d['current']}D",
+                 fill=MUTED, size=8.4, anchor="end", ls="1"))
 
-    # month labels
+    # grid frame
+    s.append(f'<rect x="{gx-7:.1f}" y="{gy-7}" width="{gw+14:.1f}" height="{7*pitch+6}" '
+             f'fill="none" stroke="{RULE2}" stroke-width=".8"/>')
     last = -9
     for i, (first, _) in enumerate(weeks):
         day = dt.date.fromisoformat(first)
         prev = dt.date.fromisoformat(weeks[i - 1][0]) if i else None
         if (prev is None or day.month != prev.month) and i - last >= 3:
-            s.append(txt(gx + i * pitch, 140, day.strftime("%b"), fill=MUTED, size=10))
+            s.append(txt(gx + i * pitch, 112, day.strftime("%b").upper(),
+                         fill=MUTED, size=7.8, ls="1"))
             last = i
-    for row, name in ((1, "Mon"), (3, "Wed"), (5, "Fri")):
-        s.append(txt(gx - 9, gy + row * pitch + 11, name, fill=DIM, size=9.5, anchor="end"))
+    for row, name in ((1, "MON"), (3, "WED"), (5, "FRI")):
+        s.append(txt(gx - 11, gy + row * pitch + 12, name, fill=DIM, size=7.2,
+                     anchor="end", ls=".8"))
 
-    # snake
-    s.append(f'<svg x="{nest_x:.1f}" y="{nest_y:.1f}" width="{sw}" height="{sh}" '
+    # the snake, aligned exactly to the register
+    nest_x = gx - (2 - vx) * scale
+    nest_y = gy - (2 - vy) * scale
+    s.append(f'<svg x="{nest_x:.1f}" y="{nest_y:.1f}" '
+             f'width="{float(sw) * scale:.1f}" height="{float(sh) * scale:.1f}" '
              f'viewBox="{vb}" overflow="visible">{inner}</svg>')
 
     # legend
-    ly = H - 34
-    s.append(txt(gx, ly, f'{d["first_day"]}  →  {d["last_day"]}', fill=MUTED, size=10))
-    more_w = 26
-    x = gx + gw - more_w - 8 - len(SNAKE_STOPS) * 15
+    ly = 286
+    s.append(txt(gx, ly, f'{d["first_day"]}  →  {d["last_day"]}', fill=MUTED, size=8.2, ls=".6"))
+    x = gx + gw - 34 - (len(SNAKE_STOPS) * 15 - 5)
     for k, c in enumerate(SNAKE_STOPS):
-        s.append(f'<rect x="{x + k*15}" y="{ly-9}" width="11" height="11" rx="2.5" fill="{c}"/>')
-    s.append(txt(x - 8, ly, "less", fill=MUTED, size=10, anchor="end"))
-    s.append(txt(gx + gw, ly, "more", fill=MUTED, size=10, anchor="end"))
+        s.append(f'<rect x="{x + k*15}" y="{ly-9}" width="10" height="10" fill="{c}" '
+                 f'stroke="{RULE2}" stroke-width=".5"/>')
+    s.append(txt(x - 8, ly, "LESS", fill=MUTED, size=7.6, anchor="end", ls="1"))
+    s.append(txt(gx + gw, ly, "MORE", fill=MUTED, size=7.6, anchor="end", ls="1"))
+
+    s.append(rule(gx, 306, gx + gw, RULE))
+    s.append(txt(gx, 328, "FIG. 03 — ONE CELL PER DAY. SNAKE: PLATANE/SNK. DATA: GITHUB GRAPHQL.",
+                 fill=DIM, size=7.4, ls=".9"))
+    s.append(txt(gx + gw, 328, f"PEAK WEEK {peak_val}", fill=DIM, size=7.4,
+                 anchor="end", ls=".9"))
+
+    # title block
+    s.append(rule(10, 348, 1190, INK))
+    for x in (370, 700, 990):
+        s.append(vrule(x, 348, 429, INK))
+    cells = [("RANGE", f'{d["first_day"]} → {d["last_day"]}'),
+             ("TOTAL", f'{d["contribs"]:,} CONTRIBUTIONS'),
+             ("PEAK WEEK", f'{peak_val} — WEEK OF {dt.date.fromisoformat(peak_week).strftime("%d %b %Y").upper()}'),
+             ("OBSERVED", "GITHUB CONTRIBUTION CALENDAR")]
+    xs_cells = (10, 370, 700, 990)
+    for (label, value), x in zip(cells, xs_cells):
+        s.append(txt(x + 16, 366, label, fill=DIM, size=7.2, ls=1.6))
+        s.append(txt(x + 16, 386, value, fill=INK, size=8.8, weight=500))
     s.append('</svg>')
     return "".join(s)
 
@@ -832,17 +835,17 @@ def render_readme(d):
 
 <picture>
   <source media="(max-width: 700px)" srcset="./assets/hero-mobile.svg" />
-  <img src="./assets/hero.svg" width="100%" alt="Hasnaat Hussain — AI/ML engineer building agent infrastructure, drawn as an aurora-night constellation" />
+  <img src="./assets/hero.svg" width="100%" alt="Field notes masthead: Hasnaat Hussain, AI/ML engineer, with the year's contributions drawn as a square-root plot." />
 </picture>
 
 <p>
-  <a href="https://hasnaat.vercel.app"><img src="./assets/links/portfolio.svg" height="38" alt="Portfolio" /></a>
-  <a href="https://www.linkedin.com/in/hasnaathussain"><img src="./assets/links/linkedin.svg" height="38" alt="LinkedIn" /></a>
-  <a href="https://github.com/{USER}?tab=repositories"><img src="./assets/links/projects.svg" height="38" alt="Repositories" /></a>
-  <a href="mailto:hasnaat.hussain.2@gmail.com"><img src="./assets/links/email.svg" height="38" alt="Email" /></a>
+  <a href="https://hasnaat.vercel.app"><img src="./assets/links/portfolio.svg" height="36" alt="Portfolio" /></a>
+  <a href="https://www.linkedin.com/in/hasnaathussain"><img src="./assets/links/linkedin.svg" height="36" alt="LinkedIn" /></a>
+  <a href="https://github.com/{USER}?tab=repositories"><img src="./assets/links/projects.svg" height="36" alt="Repositories" /></a>
+  <a href="mailto:hasnaat.hussain.2@gmail.com"><img src="./assets/links/email.svg" height="36" alt="Email" /></a>
 </p>
 
-<img src="./assets/neofetch.svg" width="100%" alt="Terminal profile: Hasnaat Hussain, AI/ML engineer in Islamabad. {d['contribs']:,} contributions this year, {d['merged']} merged upstream pull requests, {d['open']} open, {d['repos']} public repositories. The stats animate beside a live ASCII portrait." />
+<img src="./assets/neofetch.svg" width="100%" alt="Operator specimen: an ASCII portrait and printed specifications. {d['contribs']:,} contributions, {d['merged']} merged upstream pull requests, {d['open']} open, {d['repos']} public repositories." />
 
 </div>
 
@@ -850,20 +853,22 @@ def render_readme(d):
 
 I build and debug the layer underneath AI products: agent tooling, model integrations, and the execution paths they quietly depend on. My work starts with a reproducible failure and ends with a focused fix, a test, and one less sharp edge for the next person.
 
-## what i'm doing
+## 01 · practice
 
 - **Agent infrastructure** — building [productionos](https://github.com/{USER}/productionos), evidence-driven guardrails for AI coding agents.
 - **Upstream fixes** — {d['merged']} merged pull requests across featrs, Pydantic AI, MLflow, DataFusion, Ultralytics, Plotly.js, SQLGlot, dprint, Foundry and 1MCP.
 - **Data correctness** — making [featrs](https://github.com/featrs/featrs) fail closed on the messy edges: preprocessing, imputers, time series, feature selection.
 
-## merged upstream
+## 02 · merged upstream
 
 | Project | Pull request | What changed |
 | --- | --- | --- |
 {merged_rows}
 
+## 03 · in review
+
 <details>
-<summary><b>{d['open']} open upstream pull requests</b> · in review right now</summary>
+<summary><b>{d['open']} open upstream pull requests</b> · waiting on maintainers</summary>
 
 | Project | Pull request | What it does |
 | --- | --- | --- |
@@ -871,7 +876,7 @@ I build and debug the layer underneath AI products: agent tooling, model integra
 
 </details>
 
-## selected work
+## 04 · selected work
 
 | Project | Why it exists |
 | --- | --- |
@@ -884,7 +889,7 @@ I build and debug the layer underneath AI products: agent tooling, model integra
 
 <div align="center">
 
-<img src="./assets/snake.svg" width="100%" alt="An aurora-lit contribution grid for the last year, with a mint snake eating the cells. {d['contribs']:,} contributions, longest streak {d['longest']} days." />
+<img src="./assets/snake.svg" width="100%" alt="Contribution register: the last year drawn as a printed grid, with an ink snake and a vermilion head. {d['contribs']:,} contributions, longest streak {d['longest']} days." />
 
 <sub>
   reproduce the failure · understand the system · leave a regression test
@@ -892,11 +897,11 @@ I build and debug the layer underneath AI products: agent tooling, model integra
 
 <br /><br />
 
-<sub>aurora theme · {d['contribs']:,} commit-shaped stars this year · built from live GitHub data · <a href="https://github.com/{USER}/{USER}">source</a></sub>
+<sub>field notes · set in Palatino &amp; mono · drawn from live GitHub data · <a href="https://github.com/{USER}/{USER}">source</a></sub>
 
 </div>
 
-<!-- the quiet part: the snake is real, the aurora is not. -->
+<!-- printed on the internet. not available in print. -->
 """
 
 
@@ -911,15 +916,15 @@ def main():
     (ASSETS / "hero.svg").write_text(render_hero(d))
     (ASSETS / "hero-mobile.svg").write_text(render_hero_mobile(d))
     (ASSETS / "neofetch.svg").write_text(render_neofetch(d))
-    render_pill("portfolio", "globe", VIOLET, "portfolio.svg")
-    render_pill("linkedin", "linkedin", CYAN, "linkedin.svg")
-    render_pill("repos", "github", ROSE, "projects.svg")
-    render_pill("email", "mail", MINT, "email.svg")
+    render_pill("portfolio", "globe", "01", "portfolio.svg")
+    render_pill("linkedin", "linkedin", "02", "linkedin.svg")
+    render_pill("repos", "github", "03", "projects.svg")
+    render_pill("email", "mail", "04", "email.svg")
     if args.snake:
         raw = pathlib.Path(args.snake).read_text()
         (ASSETS / "snake.svg").write_text(render_snake(raw, d))
     (ROOT / "README.md").write_text(render_readme(d))
-    print(f"built profile for {d['name']} — {d['contribs']:,} contributions, "
+    print(f"built field notes for {d['name']} — {d['contribs']:,} contributions, "
           f"{d['merged']} merged, {d['open']} open")
 
 

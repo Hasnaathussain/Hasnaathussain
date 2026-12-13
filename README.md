@@ -2,17 +2,17 @@
 
 <picture>
   <source media="(max-width: 700px)" srcset="./assets/hero-mobile.svg" />
-  <img src="./assets/hero.svg" width="100%" alt="Hasnaat Hussain — AI/ML engineer building agent infrastructure, drawn as an aurora-night constellation" />
+  <img src="./assets/hero.svg" width="100%" alt="Field notes masthead: Hasnaat Hussain, AI/ML engineer, with the year's contributions drawn as a square-root plot." />
 </picture>
 
 <p>
-  <a href="https://hasnaat.vercel.app"><img src="./assets/links/portfolio.svg" height="38" alt="Portfolio" /></a>
-  <a href="https://www.linkedin.com/in/hasnaathussain"><img src="./assets/links/linkedin.svg" height="38" alt="LinkedIn" /></a>
-  <a href="https://github.com/Hasnaathussain?tab=repositories"><img src="./assets/links/projects.svg" height="38" alt="Repositories" /></a>
-  <a href="mailto:hasnaat.hussain.2@gmail.com"><img src="./assets/links/email.svg" height="38" alt="Email" /></a>
+  <a href="https://hasnaat.vercel.app"><img src="./assets/links/portfolio.svg" height="36" alt="Portfolio" /></a>
+  <a href="https://www.linkedin.com/in/hasnaathussain"><img src="./assets/links/linkedin.svg" height="36" alt="LinkedIn" /></a>
+  <a href="https://github.com/Hasnaathussain?tab=repositories"><img src="./assets/links/projects.svg" height="36" alt="Repositories" /></a>
+  <a href="mailto:hasnaat.hussain.2@gmail.com"><img src="./assets/links/email.svg" height="36" alt="Email" /></a>
 </p>
 
-<img src="./assets/neofetch.svg" width="100%" alt="Terminal profile: Hasnaat Hussain, AI/ML engineer in Islamabad. 1,048 contributions this year, 21 merged upstream pull requests, 9 open, 52 public repositories. The stats animate beside a live ASCII portrait." />
+<img src="./assets/neofetch.svg" width="100%" alt="Operator specimen: an ASCII portrait and printed specifications. 1,050 contributions, 21 merged upstream pull requests, 7 open, 53 public repositories." />
 
 </div>
 
@@ -20,13 +20,13 @@
 
 I build and debug the layer underneath AI products: agent tooling, model integrations, and the execution paths they quietly depend on. My work starts with a reproducible failure and ends with a focused fix, a test, and one less sharp edge for the next person.
 
-## what i'm doing
+## 01 · practice
 
 - **Agent infrastructure** — building [productionos](https://github.com/Hasnaathussain/productionos), evidence-driven guardrails for AI coding agents.
 - **Upstream fixes** — 21 merged pull requests across featrs, Pydantic AI, MLflow, DataFusion, Ultralytics, Plotly.js, SQLGlot, dprint, Foundry and 1MCP.
 - **Data correctness** — making [featrs](https://github.com/featrs/featrs) fail closed on the messy edges: preprocessing, imputers, time series, feature selection.
 
-## merged upstream
+## 02 · merged upstream
 
 | Project | Pull request | What changed |
 | --- | --- | --- |
@@ -41,8 +41,10 @@ I build and debug the layer underneath AI products: agent tooling, model integra
 | [dprint/dprint](https://github.com/dprint/dprint) | [`#1532`](https://github.com/dprint/dprint/pull/1532) | Markdown YAML front matter, documented |
 | [foundry-rs/foundry](https://github.com/foundry-rs/foundry) | [`#18660`](https://github.com/foundry-rs/foundry/pull/18660) | Anvil forked-log keys by `Filter` |
 
+## 03 · in review
+
 <details>
-<summary><b>9 open upstream pull requests</b> · in review right now</summary>
+<summary><b>7 open upstream pull requests</b> · waiting on maintainers</summary>
 
 | Project | Pull request | What it does |
 | --- | --- | --- |
@@ -50,15 +52,13 @@ I build and debug the layer underneath AI products: agent tooling, model integra
 | [apache/datafusion](https://github.com/apache/datafusion) | [`#27675`](https://github.com/apache/datafusion/pull/27675) | test: cover the filter pushdown join guard |
 | [paradigmxyz/reth](https://github.com/paradigmxyz/reth) | [`#28655`](https://github.com/paradigmxyz/reth/pull/28655) | fix(rpc): reject conflicting simulation lists |
 | [dprint/dprint-plugin-markdown](https://github.com/dprint/dprint-plugin-markdown) | [`#364`](https://github.com/dprint/dprint-plugin-markdown/pull/364) | fix: preserve YAML whitespace in front matter |
+| [featrs/featrs](https://github.com/featrs/featrs) | [`#532`](https://github.com/featrs/featrs/pull/532) | fix(scalers): keep AutoScaler strategy stable at large magnitudes |
 | [featrs/featrs](https://github.com/featrs/featrs) | [`#490`](https://github.com/featrs/featrs/pull/490) | fix(imputer): validate AutoImputer thresholds at fit |
-| [bentoml/BentoML](https://github.com/bentoml/BentoML) | [`#5671`](https://github.com/bentoml/BentoML/pull/5671) | fix(server): retain CapacityLimiter slot |
-| [BerriAI/litellm](https://github.com/BerriAI/litellm) | [`#32452`](https://github.com/BerriAI/litellm/pull/32452) | fix(utils): drop_params for embedding dimensions |
-| [pandas-dev/pandas](https://github.com/pandas-dev/pandas) | [`#66209`](https://github.com/pandas-dev/pandas/pull/66209) | BUG: resample with CustomBusinessDay and closed='right' |
-| [getzep/graphiti](https://github.com/getzep/graphiti) | [`#1604`](https://github.com/getzep/graphiti/pull/1604) | fix: respect LLMConfig.max_tokens |
+| [pandas-dev/pandas](https://github.com/pandas-dev/pandas) | [`#66209`](https://github.com/pandas-dev/pandas/pull/66209) | BUG: resampling with CustomBusinessDay and closed='right' |
 
 </details>
 
-## selected work
+## 04 · selected work
 
 | Project | Why it exists |
 | --- | --- |
@@ -71,7 +71,7 @@ I build and debug the layer underneath AI products: agent tooling, model integra
 
 <div align="center">
 
-<img src="./assets/snake.svg" width="100%" alt="An aurora-lit contribution grid for the last year, with a mint snake eating the cells. 1,048 contributions, longest streak 20 days." />
+<img src="./assets/snake.svg" width="100%" alt="Contribution register: the last year drawn as a printed grid, with an ink snake and a vermilion head. 1,050 contributions, longest streak 16 days." />
 
 <sub>
   reproduce the failure · understand the system · leave a regression test
@@ -79,8 +79,8 @@ I build and debug the layer underneath AI products: agent tooling, model integra
 
 <br /><br />
 
-<sub>aurora theme · 1,048 commit-shaped stars this year · built from live GitHub data · <a href="https://github.com/Hasnaathussain/Hasnaathussain">source</a></sub>
+<sub>field notes · set in Palatino &amp; mono · drawn from live GitHub data · <a href="https://github.com/Hasnaathussain/Hasnaathussain">source</a></sub>
 
 </div>
 
-<!-- the quiet part: the snake is real, the aurora is not. -->
+<!-- printed on the internet. not available in print. -->
