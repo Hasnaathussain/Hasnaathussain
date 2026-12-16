@@ -12,7 +12,7 @@
   <a href="mailto:hasnaat.hussain.2@gmail.com"><img src="./assets/links/email.svg" height="36" alt="Email" /></a>
 </p>
 
-<img src="./assets/neofetch.svg" width="100%" alt="Operator specimen: an ASCII portrait and printed specifications. 1,074 contributions, 31 merged upstream pull requests, 7 open, 55 public repositories." />
+<img src="./assets/neofetch.svg" width="100%" alt="Operator specimen: an ASCII portrait and printed specifications. 1,075 contributions, 31 merged upstream pull requests, 7 open, 55 public repositories." />
 
 </div>
 
@@ -71,7 +71,7 @@ I build and debug the layer underneath AI products: agent tooling, model integra
 
 <div align="center">
 
-<img src="./assets/snake.svg" width="100%" alt="Contribution register: the last year drawn as a printed grid, with an ink snake and a vermilion head. 1,074 contributions, longest streak 20 days." />
+<img src="./assets/snake.svg" width="100%" alt="Contribution register: the last year drawn as a printed grid, with an ink snake and a vermilion head. 1,075 contributions, longest streak 20 days." />
 
 <sub>
   reproduce the failure · understand the system · leave a regression test
