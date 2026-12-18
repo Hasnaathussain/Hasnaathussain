@@ -12,7 +12,7 @@
   <a href="mailto:hasnaat.hussain.2@gmail.com"><img src="./assets/links/email.svg" height="36" alt="Email" /></a>
 </p>
 
-<img src="./assets/neofetch.svg" width="100%" alt="Operator specimen: an ASCII portrait and printed specifications. 1,075 contributions, 31 merged upstream pull requests, 7 open, 55 public repositories." />
+<img src="./assets/neofetch.svg" width="100%" alt="Operator specimen: an ASCII portrait and printed specifications. 1,076 contributions, 32 merged upstream pull requests, 6 open, 55 public repositories." />
 
 </div>
 
@@ -23,7 +23,7 @@ I build and debug the layer underneath AI products: agent tooling, model integra
 ## 01 · practice
 
 - **Agent infrastructure** — building [productionos](https://github.com/Hasnaathussain/productionos), evidence-driven guardrails for AI coding agents.
-- **Upstream fixes** — 31 merged pull requests across featrs, Pydantic AI, MLflow, DataFusion, Ultralytics, Plotly.js, SQLGlot, dprint, Foundry and 1MCP.
+- **Upstream fixes** — 32 merged pull requests across featrs, Pydantic AI, MLflow, DataFusion, Ultralytics, Plotly.js, SQLGlot, dprint, Foundry and 1MCP.
 - **Data correctness** — making [featrs](https://github.com/featrs/featrs) fail closed on the messy edges: preprocessing, imputers, time series, feature selection.
 
 ## 02 · merged upstream
@@ -44,7 +44,7 @@ I build and debug the layer underneath AI products: agent tooling, model integra
 ## 03 · in review
 
 <details>
-<summary><b>7 open upstream pull requests</b> · waiting on maintainers</summary>
+<summary><b>6 open upstream pull requests</b> · waiting on maintainers</summary>
 
 | Project | Pull request | What it does |
 | --- | --- | --- |
@@ -71,7 +71,7 @@ I build and debug the layer underneath AI products: agent tooling, model integra
 
 <div align="center">
 
-<img src="./assets/snake.svg" width="100%" alt="Contribution register: the last year drawn as a printed grid, with an ink snake and a vermilion head. 1,075 contributions, longest streak 20 days." />
+<img src="./assets/snake.svg" width="100%" alt="Contribution register: the last year drawn as a printed grid, with an ink snake and a vermilion head. 1,076 contributions, longest streak 20 days." />
 
 <sub>
   reproduce the failure · understand the system · leave a regression test
