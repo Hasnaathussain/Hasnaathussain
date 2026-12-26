@@ -12,7 +12,7 @@
   <a href="mailto:hasnaat.hussain.2@gmail.com"><img src="./assets/links/email.svg" height="36" alt="Email" /></a>
 </p>
 
-<img src="./assets/neofetch.svg" width="100%" alt="Operator specimen: an ASCII portrait and printed specifications. 1,077 contributions, 33 merged upstream pull requests, 5 open, 55 public repositories." />
+<img src="./assets/neofetch.svg" width="100%" alt="Operator specimen: an ASCII portrait and printed specifications. 1,107 contributions, 33 merged upstream pull requests, 20 open, 68 public repositories." />
 
 </div>
 
@@ -44,7 +44,7 @@ I build and debug the layer underneath AI products: agent tooling, model integra
 ## 03 · in review
 
 <details>
-<summary><b>5 open upstream pull requests</b> · waiting on maintainers</summary>
+<summary><b>20 open upstream pull requests</b> · waiting on maintainers</summary>
 
 | Project | Pull request | What it does |
 | --- | --- | --- |
@@ -71,7 +71,7 @@ I build and debug the layer underneath AI products: agent tooling, model integra
 
 <div align="center">
 
-<img src="./assets/snake.svg" width="100%" alt="Contribution register: the last year drawn as a printed grid, with an ink snake and a vermilion head. 1,077 contributions, longest streak 20 days." />
+<img src="./assets/snake.svg" width="100%" alt="Contribution register: the last year drawn as a printed grid, with an ink snake and a vermilion head. 1,107 contributions, longest streak 20 days." />
 
 <sub>
   reproduce the failure · understand the system · leave a regression test
